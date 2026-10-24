@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>系统状态 · gt广场</title>
+<style>
+  :root{
+    --bg:#050507; --panel:rgba(255,255,255,.045); --line:rgba(255,255,255,.10);
+    --text:#F2F2F3; --sub:rgba(255,255,255,.62); --dim:rgba(255,255,255,.38);
+    --ok:#7FB08F; --err:#DC5C52;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:
+      radial-gradient(1100px 520px at 50% -12%, rgba(255,255,255,.075), transparent 62%),
+      #050507;
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    padding:40px 28px 64px;
+  }
+  body::before{
+    content:"";position:fixed;inset:-80px;pointer-events:none;z-index:0;
+    background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+    background-size:72px 72px;
+    -webkit-mask-image:radial-gradient(74% 64% at 50% 40%,#000 22%,transparent 80%);
+    mask-image:radial-gradient(74% 64% at 50% 40%,#000 22%,transparent 80%);
+  }
+  .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:28px}
+  h1{font-size:22px;font-weight:600;margin:0;letter-spacing:.5px}
+  .sub{color:var(--dim);font-size:12.5px;margin-top:6px}
+  .back{color:var(--sub);font-size:12.5px;text-decoration:none;border:1px solid var(--line);padding:7px 14px;border-radius:999px}
+  .back:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;backdrop-filter:blur(14px)}
+  .kpi .k{color:var(--dim);font-size:11.5px;letter-spacing:.6px}
+  .kpi .v{font-size:20px;margin-top:8px;font-weight:600}
+  .kpi .v small{font-size:12px;color:var(--sub);font-weight:400;margin-left:4px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px;backdrop-filter:blur(14px)}
+  .cols{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+  @media (min-width:1080px){ .cols{grid-template-columns:1.15fr .85fr} .cols .card{margin-bottom:16px} }
+  .card h2{font-size:13px;font-weight:600;color:var(--sub);letter-spacing:1px;margin:0 0 14px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.06)}
+  th{color:var(--dim);font-weight:500;font-size:11.5px}
+  td.num{font-variant-numeric:tabular-nums;color:var(--sub)}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px}
+  .dot.ok{background:var(--ok);box-shadow:0 0 8px rgba(127,176,143,.8)}
+  .dot.err{background:var(--err)}
+  .idx{display:flex;flex-wrap:wrap;gap:6px}
+  .idx span{font-size:11.5px;color:var(--sub);border:1px solid rgba(255,255,255,.09);border-radius:6px;padding:3px 8px;font-family:ui-monospace,Consolas,monospace}
+  .empty{color:var(--dim);font-size:13px;line-height:1.9}
+  .empty a{color:var(--text)}
+  footer{margin-top:26px;color:var(--dim);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>系统状态与自检</h1>
+      <div class="sub" id="sub">正在读取服务端信息…</div>
+    </div>
+    <a class="back" href="/">返回系统</a>
+  </header>
+
+  <div id="content"></div>
+  <footer id="foot"></footer>
+</div>
+
+<script>
+(function () {
+  function token() {
+    try {
+      return localStorage.getItem('mall-admin-token')
+        || sessionStorage.getItem('gt-auth-token')
+        || localStorage.getItem('gt-auth-token') || '';
+    } catch (e) { return ''; }
+  }
+
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+
+  function render(d) {
+    var box = document.getElementById('content');
+    box.innerHTML = '';
+    document.getElementById('sub').textContent =
+      'Node ' + d.node + ' · SQLite ' + d.sqlite + ' · 日志模式 ' + d.journal + ' · 已运行 ' + Math.floor(d.uptimeSec / 60) + ' 分钟';
+
+    var grid = el('div', 'grid');
+    [
+      ['数据表', d.tableCount + ' 张'],
+      ['索引', d.indexCount + ' 个'],
+      ['商户', d.merchants + ' 家'],
+      ['数据库体积', (d.dbSizeKB || 0) + ' KB'],
+      ['常驻内存', d.memoryMB + ' MB'],
+      ['平台', d.platform],
+    ].forEach(function (it) {
+      var k = el('div', 'kpi');
+      k.appendChild(el('div', 'k', it[0]));
+      k.appendChild(el('div', 'v', String(it[1])));
+      grid.appendChild(k);
+    });
+    box.appendChild(grid);
+
+    var cols = el('div', 'cols');
+    var colL = el('div');
+    var colR = el('div');
+    cols.appendChild(colL); cols.appendChild(colR);
+    box.appendChild(cols);
+
+    var t1 = el('div', 'card');
+    t1.appendChild(el('h2', null, '数据表行数'));
+    var tb = el('table');
+    tb.innerHTML = '<thead><tr><th>表名</th><th>行数</th></tr></thead>';
+    var body = el('tbody');
+    d.tables.forEach(function (t) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, t.name));
+      tr.appendChild(el('td', 'num', String(t.rows)));
+      body.appendChild(tr);
+    });
+    tb.appendChild(body);
+    t1.appendChild(tb);
+    colL.appendChild(t1);
+
+    var t2 = el('div', 'card');
+    t2.appendChild(el('h2', null, '索引'));
+    var idx = el('div', 'idx');
+    d.indexes.forEach(function (i) { idx.appendChild(el('span', null, i.name)); });
+    t2.appendChild(idx);
+    colR.appendChild(t2);
+
+    var t3 = el('div', 'card');
+    t3.appendChild(el('h2', null, '接口自检'));
+    var tb2 = el('table');
+    tb2.innerHTML = '<thead><tr><th>检查项</th><th>结果</th><th>说明</th></tr></thead>';
+    var body2 = el('tbody');
+    d.checks.forEach(function (c) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, '<i class="dot ' + (c.ok ? 'ok' : 'err') + '"></i>' + c.name));
+      tr.appendChild(el('td', 'num', c.ok ? '通过' : '异常'));
+      tr.appendChild(el('td', 'num', c.detail));
+      body2.appendChild(tr);
+    });
+    tb2.appendChild(body2);
+    t3.appendChild(tb2);
+    colR.appendChild(t3);
+
+    document.getElementById('foot').textContent = '数据库文件：' + d.dbFile;
+  }
+
+  function needLogin(msg) {
+    document.getElementById('sub').textContent = '需要管理员登录后查看';
+    var box = document.getElementById('content');
+    box.innerHTML =
+      '<div class="card"><div class="empty">' + (msg || '该页面仅对系统管理员开放。') + '<br>' +
+      '可直接在本页用管理员账号登录，或先回到 <a href="/">系统首页</a> 登录。</div>' +
+      '<form id="sf" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">' +
+      '<input id="su" placeholder="账号" autocomplete="username" style="flex:1 1 160px;height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;outline:none">' +
+      '<input id="sp" type="password" placeholder="口令" autocomplete="current-password" style="flex:1 1 160px;height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;outline:none">' +
+      '<button type="submit" style="height:40px;padding:0 22px;border-radius:999px;border:none;background:#F2F2F3;color:#0A0A0C;font-weight:600;cursor:pointer">登 录</button>' +
+      '</form><div id="smsg" style="margin-top:10px;font-size:12px;color:#DC5C52"></div></div>';
+
+    document.getElementById('sf').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var u = document.getElementById('su').value.trim();
+      var p = document.getElementById('sp').value;
+      fetch('/api/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: u, password: p, remember: false }),
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.ok) { document.getElementById('smsg').textContent = j.error || '登录失败'; return; }
+        if (j.user.role !== 'admin') { document.getElementById('smsg').textContent = '仅系统管理员可查看该页'; return; }
+        try { localStorage.setItem('gt-auth-token', j.token); } catch (e) { /* ignore */ }
+        load(j.token);
+      }).catch(function () { document.getElementById('smsg').textContent = '服务端不可达'; });
+    });
+  }
+
+  function load(t) {
+    fetch('/api/admin/db-stats?token=' + encodeURIComponent(t), { headers: { 'x-admin-token': t } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) { needLogin('会话已过期或权限不足。'); return; }
+        render(j);
+      })
+      .catch(function () { document.getElementById('sub').textContent = '服务端不可达'; });
+  }
+
+  var t = token();
+  if (!t) { needLogin(); return; }
+  load(t);
+})();
+</script>
+</body>
+</html>

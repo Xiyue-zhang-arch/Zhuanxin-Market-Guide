@@ -1,0 +1,1089 @@
+/* =========================================================
+ * V6 · 暗夜同层（与登录门同一图层：黑场 / 细网格 / 玻璃 / 白胶囊）
+ *   目标：内部界面不再是「白底 + 蓝紫 + 大圆角」的通用 AI 感，
+ *   而是与登录门同一材质、同一光源、同一对比逻辑。
+ *   主色不再是彩色品牌蓝，而是「光」本身：白 => 灰 => 黑。
+ * ========================================================= */
+:root {
+  --brand: #EDEDEF;
+  --brand-2: #A8ABB4;
+  --brand-ring: rgba(255, 255, 255, .14);
+  --brand-glow: rgba(0, 0, 0, .55);
+  --brand-tint: rgba(255, 255, 255, .055);
+
+  --bg: #050507;
+  --panel: rgba(255, 255, 255, .045);
+  --panel-2: rgba(255, 255, 255, .065);
+  --line: rgba(255, 255, 255, .105);
+  --line-soft: rgba(255, 255, 255, .06);
+
+  --text: #F2F2F3;
+  --text-sub: rgba(255, 255, 255, .62);
+  --text-dim: rgba(255, 255, 255, .38);
+
+  --ok: #5FB98A;
+  --warn: #D8A45C;
+  --gray: #6B7078;
+  --route: #74A9E0;
+  --user: #DC5C52;
+
+  --radius: 14px;
+  --shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 18px 44px rgba(0, 0, 0, .5);
+  --shadow-lg: 0 30px 90px rgba(0, 0, 0, .66);
+}
+
+/* ---------- 黑场：与登录门同一块底，同一张网格 ---------- */
+html, body { background: #050507 !important; }
+body {
+  color: var(--text);
+  background:
+    radial-gradient(1100px 520px at 50% -12%, rgba(255, 255, 255, .075) 0%, rgba(255, 255, 255, 0) 62%),
+    radial-gradient(880px 620px at 104% 108%, rgba(255, 255, 255, .035) 0%, rgba(255, 255, 255, 0) 60%),
+    #050507 !important;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -80px;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .022) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: radial-gradient(74% 64% at 50% 40%, #000 22%, transparent 80%);
+  mask-image: radial-gradient(74% 64% at 50% 40%, #000 22%, transparent 80%);
+}
+#app { position: relative; z-index: 1; }
+
+/* ---------- 文字层级 ---------- */
+h1, h2, h3, h4, h5 { color: var(--text); }
+p, span, li, td, th, label, b, strong, em, i,
+.brand-text p, .detail-sub, .hint, .dim, .kpi-foot, .kpi-label,
+.rt-updated, .chart-note, .mi-meta, .h-time, .h-dist, .p-meta, .p-cat,
+.form-row label, .mini-label, .note-page .card li, .route-note, .guide-flow span,
+.step-idx, .kv label, .rt-stats label, .route-summary label, .bb-label, .pb-label {
+  color: inherit;
+}
+.dim, .hint, .kpi-foot, .rt-updated, .chart-note, .mi-meta, .p-meta, .p-cat,
+.detail-sub, .brand-text p, .kv label, .rt-stats label, .route-note, .hint.block,
+.form-row label, .mini-label, .bb-label, small {
+  color: var(--text-sub) !important;
+}
+.brand-text h1, .detail-head h3, .card-head h4, .prod-head h4, .rt-head h4,
+.modal-head h4, .route-head h4, .auth-card h2 { color: var(--text) !important; }
+.mono, .kv-val, .table-wrap, table.grid td { color: var(--text); }
+
+/* ---------- 玻璃层：把「白卡片」换成「黑玻璃」 ---------- */
+.topbar, .bottombar, .panel, .card, .admin-nav, .modal, .drawer,
+.ai-panel, .clock-pop, .legend, .layer-panel, .hover-tip, .nearby-item,
+.aplan-wrap, .aplan-side, .table-card, .dash .card, .note-page .card {
+  background: rgba(255, 255, 255, .045) !important;
+  border: 1px solid rgba(255, 255, 255, .095) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 16px 40px rgba(0, 0, 0, .38) !important;
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+}
+.topbar, .bottombar { border-left: none !important; border-right: none !important; border-top: none !important; }
+.topbar { border-bottom: 1px solid rgba(255, 255, 255, .09) !important; }
+.bottombar { border-top: 1px solid rgba(255, 255, 255, .07) !important; }
+.panel.left, .panel.right { border-top: none !important; border-bottom: none !important; }
+.panel.left { border-left: none !important; }
+.panel.right { border-right: none !important; }
+.admin-nav { border-radius: 12px !important; }
+.stage, .app-main, .app-shell, .admin, .admin-body, .dash { background: transparent !important; }
+
+/* ---------- 按钮：白胶囊 = 登录页那枚「登 录」 ---------- */
+.btn, .btn-ghost, .btn-sm, .btn-xs, .mini-btn, .mini-btn.primary,
+.plan-tools button, .aplan-ops button, .link {
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+  background: rgba(255, 255, 255, .055) !important;
+  color: var(--text) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+.btn:hover, .btn-ghost:hover, .mini-btn:hover, .mini-btn.on {
+  background: rgba(255, 255, 255, .12) !important;
+  color: #fff !important;
+}
+.btn-primary {
+  background: #F2F2F3 !important;
+  border-color: #F2F2F3 !important;
+  color: #08080A !important;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgba(255, 255, 255, .10) !important;
+}
+.btn-primary:hover { background: #FFFFFF !important; box-shadow: 0 14px 36px rgba(255, 255, 255, .18) !important; }
+.btn:disabled, .mini-btn:disabled { opacity: .35 !important; }
+.link { border: none !important; background: transparent !important; color: rgba(255, 255, 255, .72) !important; padding: 0 !important; }
+.link:hover { color: #fff !important; text-decoration: underline; }
+.link.danger { color: #E0776E !important; }
+
+/* ---------- 分段控件 / 页签 / 筛选标签 ---------- */
+.seg-group, .seg-group.tabs, .floor-tabs {
+  background: rgba(255, 255, 255, .055) !important;
+  border: 1px solid rgba(255, 255, 255, .075) !important;
+  border-radius: 999px !important;
+}
+.seg, .floor-tab {
+  color: rgba(255, 255, 255, .58) !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+}
+.seg:hover, .floor-tab:hover { color: #fff !important; background: rgba(255, 255, 255, .05) !important; }
+.seg.active, .floor-tab.active {
+  background: #F2F2F3 !important;
+  color: #0A0A0C !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .4) !important;
+}
+.seg.active strong, .floor-tab.active strong { color: #0A0A0C !important; }
+.seg.active span, .floor-tab.active span { color: rgba(10, 10, 12, .55) !important; }
+
+.chip {
+  background: rgba(255, 255, 255, .055) !important;
+  color: rgba(255, 255, 255, .6) !important;
+  border: 1px solid rgba(255, 255, 255, .07) !important;
+  border-radius: 999px !important;
+}
+.chip:hover { background: rgba(255, 255, 255, .10) !important; color: #fff !important; }
+.chip.active { background: #F2F2F3 !important; color: #0A0A0C !important; border-color: #F2F2F3 !important; }
+.chip.on { background: rgba(255, 255, 255, .12) !important; color: #fff !important; }
+
+/* ---------- 表单 ---------- */
+input, select, textarea, .input, .mini-input, .mini-select {
+  background: rgba(255, 255, 255, .05) !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+  color: var(--text) !important;
+  border-radius: 11px !important;
+  box-shadow: none !important;
+}
+input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .3) !important; }
+input:focus, select:focus, textarea:focus, .input:focus, .mini-input:focus, .mini-select:focus {
+  border-color: rgba(255, 255, 255, .42) !important;
+  background: rgba(255, 255, 255, .075) !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .07) !important;
+  outline: none !important;
+}
+select option { background: #101014; color: #F2F2F3; }
+.search-box {
+  background: rgba(255, 255, 255, .05) !important;
+  border: 1px solid rgba(255, 255, 255, .10) !important;
+  border-radius: 999px !important;
+  margin: 10px 12px;
+}
+.search-box:focus-within { background: rgba(255, 255, 255, .08) !important; box-shadow: 0 0 0 3px rgba(255, 255, 255, .06) !important; }
+.search-box input { background: transparent !important; border: none !important; box-shadow: none !important; }
+.switch, .sw { filter: none; }
+input[type="range"] { accent-color: #F2F2F3; }
+
+/* ---------- 商户列表 ---------- */
+.merchant-item {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+}
+.merchant-item:hover { background: rgba(255, 255, 255, .055) !important; border-color: rgba(255, 255, 255, .08) !important; }
+.merchant-item.sel {
+  background: rgba(255, 255, 255, .10) !important;
+  border-color: rgba(255, 255, 255, .28) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06) !important;
+}
+.mi-name { color: var(--text) !important; }
+.mi-rt .rt-num b, .rt-num b { color: var(--text) !important; }
+.rt-num.warn { color: var(--warn) !important; }
+.mi-meta .sep { color: rgba(255, 255, 255, .2) !important; }
+
+/* ---------- 状态色（暗房指示灯：低饱和 + 自发光感） ---------- */
+.st-open, .tag-on { color: var(--ok) !important; }
+.st-closing { color: var(--warn) !important; }
+.st-closed, .st-unknown { color: var(--gray) !important; }
+.badge, .tag {
+  background: rgba(255, 255, 255, .07) !important;
+  border: 1px solid rgba(255, 255, 255, .10) !important;
+  color: rgba(255, 255, 255, .72) !important;
+  border-radius: 6px !important;
+}
+.tag-sig, .tag-hot { background: rgba(255, 255, 255, .10) !important; color: #fff !important; }
+.tag-sale { background: rgba(220, 92, 82, .18) !important; color: #EDA79F !important; border-color: rgba(220, 92, 82, .3) !important; }
+.tag-sim, .tag-algo { background: rgba(255, 255, 255, .06) !important; color: rgba(255, 255, 255, .62) !important; }
+
+/* ---------- 中央舞台 / 地图 ---------- */
+.stage-body, .viewport, .canvas-wrap, .plan2d, .iso3d {
+  background: #08080B !important;
+  border-radius: 12px !important;
+}
+.canvas-wrap canvas { background: #08080B !important; }
+.fps-tag, .view-hint, .iso-hint, .plan-hint {
+  background: rgba(10, 10, 12, .72) !important;
+  border: 1px solid rgba(255, 255, 255, .10) !important;
+  color: rgba(255, 255, 255, .58) !important;
+  border-radius: 999px !important;
+  backdrop-filter: blur(10px);
+}
+.legend, .layer-panel { color: var(--text-sub); }
+.legend-title { color: rgba(255, 255, 255, .72) !important; }
+.legend-row, .layer-panel label { color: rgba(255, 255, 255, .58) !important; }
+.hover-tip strong { color: #fff !important; }
+.hover-tip span { color: rgba(255, 255, 255, .55) !important; }
+.stage-toolbar { color: var(--text-sub); }
+.stage-toolbar .switch span { color: rgba(255, 255, 255, .55) !important; }
+
+/* 二维平面图：墙体、走廊、文字 */
+.plan-svg { background: #08080B !important; }
+.plan-svg text { fill: rgba(255, 255, 255, .55) !important; }
+
+/* ---------- 右侧详情 ---------- */
+.detail-head h3 { color: #fff !important; }
+.detail-desc, .kv-val.prose, .route-note { color: var(--text-sub) !important; }
+.kv { border-color: rgba(255, 255, 255, .06) !important; }
+.kv label { color: var(--text-dim) !important; }
+.kv-val { color: var(--text) !important; }
+.fac-ico { background: rgba(255, 255, 255, .07) !important; border-color: rgba(255, 255, 255, .10) !important; }
+.rt-card { background: rgba(255, 255, 255, .04) !important; border: 1px solid rgba(255, 255, 255, .08) !important; }
+.rt-stats b { color: #fff !important; }
+.rt-stats b.full { color: var(--user) !important; }
+.rt-bar { background: rgba(255, 255, 255, .08) !important; }
+.rt-bar i { background: rgba(255, 255, 255, .55) !important; }
+.rt-stale { color: var(--warn) !important; }
+.products li { border-color: rgba(255, 255, 255, .06) !important; }
+.p-nm { color: var(--text) !important; }
+.p-price { color: #fff !important; }
+.p-thumb { border-radius: 10px !important; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08) !important; }
+.history-list li { border-color: rgba(255, 255, 255, .06) !important; }
+.history-list li:hover { background: rgba(255, 255, 255, .05) !important; }
+.route-card { background: rgba(255, 255, 255, .05) !important; border: 1px solid rgba(255, 255, 255, .10) !important; }
+.route-card.route-timeout { border-color: rgba(216, 164, 92, .35) !important; }
+.step-idx { background: rgba(255, 255, 255, .10) !important; color: #fff !important; }
+.empty-detail, .empty { color: var(--text-sub) !important; }
+.empty-ico { opacity: .35; }
+.guide-flow li { border-color: rgba(255, 255, 255, .07) !important; }
+.nearby-item:hover { background: rgba(255, 255, 255, .08) !important; }
+.nb-ico { background: rgba(255, 255, 255, .07) !important; }
+
+/* ---------- 底部栏 ---------- */
+.bb-progress .pb { background: rgba(255, 255, 255, .09) !important; }
+.pb i { background: rgba(255, 255, 255, .65) !important; }
+.pb i.trail { background: rgba(255, 255, 255, .3) !important; }
+.status-item { color: rgba(255, 255, 255, .5) !important; }
+.net-dot.ok { background: var(--ok); }
+.net-dot.wait { background: var(--warn); }
+.net-dot.err { background: var(--user); }
+
+/* ---------- 弹窗 ---------- */
+.modal-mask { background: rgba(0, 0, 0, .72) !important; backdrop-filter: blur(6px); }
+.modal {
+  background: rgba(18, 18, 21, .92) !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, .7) !important;
+  color: var(--text);
+}
+.modal-head { border-bottom: 1px solid rgba(255, 255, 255, .07) !important; }
+.modal-foot { border-top: 1px solid rgba(255, 255, 255, .07) !important; }
+.modal-head .x { color: rgba(255, 255, 255, .55) !important; }
+.locate-opt, .source-opt { background: rgba(255, 255, 255, .04) !important; border-color: rgba(255, 255, 255, .10) !important; }
+.locate-opt:hover, .source-opt:hover { background: rgba(255, 255, 255, .075) !important; border-color: rgba(255, 255, 255, .22) !important; }
+.source-opt.active, .locate-opt.primary { border-color: rgba(255, 255, 255, .45) !important; background: rgba(255, 255, 255, .08) !important; }
+.uploader { background: rgba(255, 255, 255, .03) !important; border-color: rgba(255, 255, 255, .12) !important; }
+.lightbox-body { background: rgba(5, 5, 7, .94) !important; }
+
+/* ---------- 提示条 ---------- */
+.toast, .toast-float {
+  background: rgba(20, 20, 24, .92) !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+  color: var(--text) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .6) !important;
+  backdrop-filter: blur(12px);
+}
+.toast.success { border-color: rgba(95, 185, 138, .42) !important; }
+.toast.warn { border-color: rgba(216, 164, 92, .42) !important; }
+.toast.error { border-color: rgba(220, 92, 82, .45) !important; }
+
+/* ---------- 运营看板 ---------- */
+.kpi {
+  background: rgba(255, 255, 255, .04) !important;
+  border: 1px solid rgba(255, 255, 255, .09) !important;
+  border-radius: 12px !important;
+}
+.kpi::before { background: rgba(255, 255, 255, .28) !important; }
+.kpi-warn::before { background: var(--warn) !important; }
+.kpi-danger::before { background: var(--user) !important; }
+.kpi-ok::before { background: var(--ok) !important; }
+.kpi-label { color: var(--text-sub) !important; }
+.kpi-value { color: #fff !important; }
+.kpi-value i { color: var(--text-dim) !important; }
+.dash-toolbar { color: var(--text-sub); }
+.card-head { border-bottom: 1px solid rgba(255, 255, 255, .07) !important; }
+.chart text { fill: rgba(255, 255, 255, .45) !important; }
+.chart svg line, .chart line { stroke: rgba(255, 255, 255, .08) !important; }
+.chart svg path[stroke], .chart path { }
+
+/* 表格 */
+table.grid th {
+  background: rgba(255, 255, 255, .035) !important;
+  color: rgba(255, 255, 255, .5) !important;
+  border-color: rgba(255, 255, 255, .08) !important;
+  font-weight: 500;
+}
+table.grid td { border-color: rgba(255, 255, 255, .065) !important; color: rgba(255, 255, 255, .82) !important; }
+table.grid tr:hover td { background: rgba(255, 255, 255, .045) !important; }
+table.grid tr.rowfull td { background: rgba(220, 92, 82, .10) !important; }
+table.grid td.hot { color: var(--warn) !important; }
+table.grid .idx { color: rgba(255, 255, 255, .32) !important; }
+
+/* ---------- 管理后台 ---------- */
+.admin-nav { background: rgba(255, 255, 255, .035) !important; }
+.admin-nav-item { color: rgba(255, 255, 255, .58) !important; border-radius: 10px !important; }
+.admin-nav-item:hover { background: rgba(255, 255, 255, .06) !important; color: #fff !important; }
+.admin-nav-item.active {
+  background: #F2F2F3 !important;
+  color: #0A0A0C !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .5) !important;
+}
+.admin-nav-item.active .ai { color: rgba(10, 10, 12, .55) !important; opacity: 1 !important; }
+.admin-nav-sep { border-color: rgba(255, 255, 255, .07) !important; }
+.admin-bar { color: var(--text-sub); }
+.form-row label { color: var(--text-sub) !important; }
+.file-input::file-selector-button {
+  background: rgba(255, 255, 255, .08) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+}
+.aplan-canvas { background: #08080B !important; }
+.aplan-msg { color: var(--text-sub) !important; }
+.formula { background: rgba(255, 255, 255, .04) !important; border-color: rgba(255, 255, 255, .08) !important; color: rgba(255, 255, 255, .7) !important; }
+.sim-grid .card, .note-page .card { background: rgba(255, 255, 255, .035) !important; }
+
+/* ---------- 智能助手 ---------- */
+.ai-panel {
+  background: rgba(14, 14, 17, .94) !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+}
+.ai-head { background: rgba(255, 255, 255, .06) !important; border-bottom: 1px solid rgba(255, 255, 255, .08) !important; }
+.ai-title strong { color: #fff !important; }
+.ai-title small { color: rgba(255, 255, 255, .45) !important; }
+.ai-msg.ai { background: rgba(255, 255, 255, .07) !important; color: var(--text) !important; }
+.ai-msg.me { background: #F2F2F3 !important; color: #0A0A0C !important; }
+.ai-sug { background: rgba(255, 255, 255, .06) !important; border: 1px solid rgba(255, 255, 255, .10) !important; color: rgba(255, 255, 255, .7) !important; }
+.ai-sug:hover { background: rgba(255, 255, 255, .12) !important; color: #fff !important; }
+.ai-card { background: rgba(255, 255, 255, .05) !important; border: 1px solid rgba(255, 255, 255, .09) !important; }
+.ai-card:hover { background: rgba(255, 255, 255, .09) !important; }
+.ai-card-t { color: #fff !important; }
+.ai-card-m, .ai-src { color: rgba(255, 255, 255, .45) !important; }
+.ai-foot { border-top: 1px solid rgba(255, 255, 255, .08) !important; }
+.ai-foot input { background: rgba(255, 255, 255, .06) !important; }
+.ai-send { background: #F2F2F3 !important; color: #0A0A0C !important; }
+.ai-fab {
+  background: rgba(255, 255, 255, .08) !important;
+  border: 1px solid rgba(255, 255, 255, .16) !important;
+  color: #fff !important;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .6) !important;
+  backdrop-filter: blur(12px);
+}
+.ai-fab.is-open { background: #F2F2F3 !important; color: #0A0A0C !important; }
+.ai-fab-badge { background: var(--user) !important; color: #fff !important; border-color: transparent !important; }
+.ai-set { border-bottom: 1px solid rgba(255, 255, 255, .08) !important; }
+.ai-typing i { background: rgba(255, 255, 255, .5) !important; }
+
+/* ---------- 顶栏细节 ---------- */
+.logo {
+  background: rgba(255, 255, 255, .07) !important;
+  border: 1px solid rgba(255, 255, 255, .18) !important;
+  color: #fff !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12) !important;
+}
+.clock-chip { background: rgba(255, 255, 255, .055) !important; border: 1px solid rgba(255, 255, 255, .1) !important; }
+.clock-chip b { color: #fff !important; }
+.clock-sub { color: rgba(255, 255, 255, .4) !important; }
+.clock-chip .dot.live { background: var(--ok) !important; box-shadow: 0 0 8px rgba(95, 185, 138, .8); }
+.role-badge {
+  background: rgba(255, 255, 255, .07) !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+  color: #fff !important;
+}
+.rb-admin { background: rgba(255, 255, 255, .22) !important; }
+.rb-dashboard { background: rgba(255, 255, 255, .18) !important; }
+.rb-guide { background: rgba(255, 255, 255, .14) !important; }
+.user-meta { border-bottom: 1px solid rgba(255, 255, 255, .08) !important; }
+.user-meta span { color: rgba(255, 255, 255, .42) !important; }
+.user-logout { color: #E0776E !important; border: none !important; background: transparent !important; }
+.user-logout:hover { background: rgba(220, 92, 82, .14) !important; }
+.user-switch { color: rgba(255, 255, 255, .7) !important; border: none !important; background: transparent !important; }
+.user-switch:hover { background: rgba(255, 255, 255, .08) !important; }
+.btn-locate { background: rgba(255, 255, 255, .07) !important; border-color: rgba(255, 255, 255, .12) !important; }
+
+/* ---------- 滚动条 / 选中 ---------- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent !important; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .16) !important; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .28) !important; }
+::selection { background: rgba(255, 255, 255, .22) !important; color: #fff; }
+
+/* ---------- 启动骨架：回到登录门那片黑 ---------- */
+.boot { background: #050507 !important; }
+.boot-card h2 { color: #F5F5F6 !important; }
+.boot-card p { color: rgba(255, 255, 255, .45) !important; }
+.boot-logo { background: rgba(255, 255, 255, .05) !important; border: 1px solid rgba(255, 255, 255, .22) !important; color: #fff !important; }
+.boot-bar { background: rgba(255, 255, 255, .12) !important; }
+.boot-bar i { background: rgba(255, 255, 255, .85) !important; }
+
+/* =========================================================
+ * 内部浅底容器兜底：基础层里散着 #FCFDFE / #F7FAFD / #EEF5FB 一类硬编码，
+ * 这里统一收回到「玻璃 + 细边」，避免深色页里出现白砖。
+ * ========================================================= */
+.stage-toolbar, .admin-bar, .dash-toolbar, .prod-head, .filter-row, .aplan-foot,
+.aplan-head, .modal-foot, .modal-head, .ai-foot, .bb-left, .bb-right, .detail-head {
+  background: transparent !important;
+  border-color: rgba(255, 255, 255, .07) !important;
+}
+.stage-toolbar { border-bottom: 1px solid rgba(255, 255, 255, .07) !important; }
+.modal-foot { background: rgba(255, 255, 255, .02) !important; }
+
+.nearby, .rt-card, .detail-desc, .locate-note, .locate-coord, .uploader, .formula,
+.history-list, .products, .guide-flow, .aplan-msg, .table-card, .chart, .dash .card {
+  background: rgba(255, 255, 255, .035) !important;
+  border-color: rgba(255, 255, 255, .085) !important;
+}
+.history-list, .products, .guide-flow { background: transparent !important; }
+.nearby { border-radius: 12px !important; }
+.detail-desc, .locate-note { color: var(--text-sub) !important; border-radius: 10px !important; }
+.formula { color: rgba(255, 255, 255, .72) !important; border-style: dashed !important; }
+
+.user-entry {
+  background: rgba(255, 255, 255, .06) !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+}
+.avatar { background: rgba(255, 255, 255, .16) !important; color: #fff !important; }
+
+.tier, .nb-dist em, .guide-flow span, .mini-btn.on, .chip.on, .merchant-item.sel {
+  background: rgba(255, 255, 255, .12) !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, .18) !important;
+}
+.merchant-item:hover { background: rgba(255, 255, 255, .055) !important; }
+.iso3d, .plan2d { background: #08080B !important; }
+.ai-body { background: transparent !important; }
+.products li:has(.p-thumb) .p-thumb { background: rgba(255, 255, 255, .06) !important; }
+.lightbox-body { background: rgba(5, 5, 7, .96) !important; }
+.range { accent-color: #F2F2F3; }
+.hover-tip, .fps-tag { border-color: rgba(255, 255, 255, .1) !important; }
+
+/* ---------- WebGL 不可用时的降级提示层（原来是纯白板） ---------- */
+.webgl-error {
+  background: #08080B !important;
+  color: rgba(255, 255, 255, .6) !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+}
+.webgl-error p, .webgl-error span { color: rgba(255, 255, 255, .55) !important; }
+.webgl-error h4 { color: rgba(255, 255, 255, .8) !important; }
+
+/* 入住率条：改成灰白光带，不再用绿→黄渐变（那是最典型的「AI 仪表盘」配色） */
+.rt-bar i, .pb i {
+  background: linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.85)) !important;
+}
+.kpi::before { box-shadow: 0 0 12px rgba(255,255,255,.18); }
+
+/* ---------- 详情卡的信息格：原为 #F8FAFC 浅底，深色主题下会变成「白底白字」 ---------- */
+.kv {
+  background: rgba(255, 255, 255, .035) !important;
+  border: 1px solid rgba(255, 255, 255, .055) !important;
+  border-radius: 10px !important;
+}
+.kv label, .kv label .tag { color: rgba(255, 255, 255, .42) !important; }
+.kv-val { color: #F2F2F3 !important; }
+.kv-val em, .kv-val .u em { color: rgba(255, 255, 255, .42) !important; }
+.kv-val.prose { color: rgba(255, 255, 255, .72) !important; }
+
+/* 主按钮在 hover / active / focus 下的文字色统一（基础层有 color:#fff 的悬停规则，
+   会在白底上变成白字，实测「播放动画」按钮点击后整块空白） */
+.btn-primary,
+.btn-primary:hover,
+.btn-primary:active,
+.btn-primary:focus,
+.btn-primary:disabled,
+.btn-primary span,
+.btn-primary i {
+  color: #08080A !important;
+  -webkit-text-fill-color: #08080A !important;
+}
+
+/* =========================================================
+ * 运营看板：隐藏与看板无关的导航类控件（楼层切换 / 重新定位 / 断网模拟）
+ * ========================================================= */
+body.view-dashboard .floor-tabs,
+body.view-dashboard .top-right .btn-locate,
+body.view-dashboard .top-right .btn-ghost {
+  display: none !important;
+}
+
+/* =========================================================
+ * 液态玻璃（Liquid Glass）：工具栏分段控件 / 下拉 / 导出按钮
+ *   多层径向高光模拟折射，边缘内高光模拟玻璃厚边，模糊取背景色
+ * ========================================================= */
+body.view-dashboard .dash-toolbar .seg-group,
+body.view-dashboard .dash-toolbar .mini-select,
+body.view-dashboard .dash-toolbar .btn-primary {
+  position: relative;
+  background-color: transparent !important;
+  background-image:
+    radial-gradient(130% 180% at 16% -20%, rgba(255, 255, 255, .34) 0%, rgba(255, 255, 255, .10) 34%, rgba(255, 255, 255, 0) 62%),
+    radial-gradient(90% 120% at 92% 120%, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(168deg, rgba(255, 255, 255, .13) 0%, rgba(255, 255, 255, .045) 46%, rgba(255, 255, 255, .10) 100%) !important;
+  backdrop-filter: blur(14px) saturate(170%);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, .26) !important;
+  border-radius: 999px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .52),
+    inset 0 -1px 1px rgba(255, 255, 255, .12),
+    inset 0 0 26px rgba(255, 255, 255, .055),
+    0 1px 2px rgba(0, 0, 0, .35),
+    0 12px 30px rgba(0, 0, 0, .42) !important;
+  transition: border-color .25s ease, box-shadow .25s ease, background-position .5s ease, transform .18s ease;
+  background-size: 160% 160%, 160% 160%, 100% 100%;
+  background-position: 0% 0%, 100% 100%, 0 0;
+}
+body.view-dashboard .dash-toolbar .seg-group:hover,
+body.view-dashboard .dash-toolbar .mini-select:hover,
+body.view-dashboard .dash-toolbar .btn-primary:hover {
+  border-color: rgba(255, 255, 255, .40) !important;
+  background-position: 30% 20%, 70% 80%, 0 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .62),
+    inset 0 -1px 1px rgba(255, 255, 255, .16),
+    inset 0 0 30px rgba(255, 255, 255, .075),
+    0 2px 4px rgba(0, 0, 0, .35),
+    0 16px 38px rgba(0, 0, 0, .48) !important;
+}
+
+/* 分段控件内部的滑块：玻璃上的实心白片，配内高光 */
+body.view-dashboard .dash-toolbar .seg {
+  background: transparent !important;
+  color: rgba(255, 255, 255, .62) !important;
+  border-radius: 999px !important;
+}
+body.view-dashboard .dash-toolbar .seg.active {
+  background: linear-gradient(180deg, #FFFFFF 0%, #E9E9EC 100%) !important;
+  color: #0A0A0C !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 4px 12px rgba(0, 0, 0, .45) !important;
+}
+
+/* 下拉与导出按钮的文字跟随玻璃：白字，去掉原生外观，自绘箭头 */
+body.view-dashboard .dash-toolbar .mini-select,
+body.view-dashboard .dash-toolbar .btn-primary {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 30px !important;
+  cursor: pointer;
+}
+body.view-dashboard .dash-toolbar .mini-select {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='rgba(255,255,255,0.75)' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E"),
+    radial-gradient(130% 180% at 16% -20%, rgba(255, 255, 255, .34) 0%, rgba(255, 255, 255, .10) 34%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(168deg, rgba(255, 255, 255, .13) 0%, rgba(255, 255, 255, .045) 46%, rgba(255, 255, 255, .10) 100%) !important;
+  background-repeat: no-repeat, no-repeat, no-repeat !important;
+  background-position: right 12px center, 0% 0%, 0 0 !important;
+  background-size: 10px 6px, 160% 160%, 100% 100% !important;
+}
+body.view-dashboard .dash-toolbar .mini-select option {
+  background: #14141A;
+  color: #F2F2F3;
+}
+body.view-dashboard .dash-toolbar .btn-primary .ico { color: #fff !important; }
+
+/* ---------- 液态玻璃增强：玻璃厚度（上亮下暗）+ 缓速扫光 + 折射色散 ---------- */
+body.view-dashboard .dash-toolbar .seg-group,
+body.view-dashboard .dash-toolbar .mini-select,
+body.view-dashboard .dash-toolbar .btn-primary {
+  border-top-color: rgba(255, 255, 255, .55) !important;
+  border-bottom-color: rgba(255, 255, 255, .07) !important;
+  border-left-color: rgba(255, 255, 255, .22) !important;
+  border-right-color: rgba(255, 255, 255, .18) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .55),
+    inset 0 -1px 2px rgba(255, 255, 255, .10),
+    inset 0 0 30px rgba(255, 255, 255, .06),
+    0 1px 1px rgba(0, 0, 0, .4),
+    0 14px 34px rgba(0, 0, 0, .46) !important;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* 分段控件与按钮：一道缓慢横移的高光，像液面反光 */
+body.view-dashboard .dash-toolbar .seg-group::after,
+body.view-dashboard .dash-toolbar .btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(104deg,
+    rgba(255, 255, 255, 0) 34%,
+    rgba(255, 255, 255, .30) 47%,
+    rgba(255, 255, 255, .06) 55%,
+    rgba(255, 255, 255, 0) 66%);
+  background-size: 240% 100%;
+  animation: liquidSheen 11s cubic-bezier(.45, 0, .55, 1) infinite;
+  opacity: .5;
+  mix-blend-mode: screen;
+}
+@keyframes liquidSheen {
+  0%   { background-position: -70% 0; }
+  55%  { background-position: 170% 0; }
+  100% { background-position: -70% 0; }
+}
+body.view-dashboard .dash-toolbar .seg-group > * { position: relative; z-index: 1; }
+
+/* 悬停时玻璃"被按下去"一点点，光影收紧 */
+body.view-dashboard .dash-toolbar .mini-select:active,
+body.view-dashboard .dash-toolbar .btn-primary:active {
+  transform: scale(.985);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, .35),
+    inset 0 1px 0 rgba(255, 255, 255, .35),
+    0 6px 16px rgba(0, 0, 0, .4) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.view-dashboard .dash-toolbar .seg-group::after,
+  body.view-dashboard .dash-toolbar .btn-primary::after { animation: none; opacity: .35; }
+}
+
+/* =========================================================
+ * 切换账号弹层（.user-pop）：原来是 72% 白底 + 白字，等于看不见。
+ * 改为深色液态玻璃：足够暗的底色保证对比，再叠高光与模糊做出玻璃材质。
+ * ========================================================= */
+.user-pop {
+  min-width: 224px !important;
+  padding: 12px !important;
+  background-color: rgba(15, 15, 19, .62) !important;
+  background-image:
+    radial-gradient(120% 150% at 16% -34%, rgba(255, 255, 255, .30) 0%, rgba(255, 255, 255, .07) 38%, rgba(255, 255, 255, 0) 64%),
+    radial-gradient(90% 120% at 96% 130%, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(178deg, rgba(255, 255, 255, .12) 0%, rgba(255, 255, 255, .03) 46%, rgba(255, 255, 255, .07) 100%) !important;
+  backdrop-filter: blur(16px) saturate(175%);
+  -webkit-backdrop-filter: blur(16px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, .22) !important;
+  border-top-color: rgba(255, 255, 255, .48) !important;
+  border-bottom-color: rgba(255, 255, 255, .07) !important;
+  border-radius: 18px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .44),
+    inset 0 -1px 1px rgba(255, 255, 255, .09),
+    inset 0 0 28px rgba(255, 255, 255, .05),
+    0 2px 6px rgba(0, 0, 0, .35),
+    0 20px 50px rgba(0, 0, 0, .62) !important;
+  color: #F2F2F3 !important;
+  overflow: hidden;
+}
+.user-pop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(102deg,
+    rgba(255, 255, 255, 0) 36%,
+    rgba(255, 255, 255, .16) 48%,
+    rgba(255, 255, 255, .04) 56%,
+    rgba(255, 255, 255, 0) 66%);
+  background-size: 240% 100%;
+  animation: liquidSheen 13s cubic-bezier(.45, 0, .55, 1) infinite;
+  opacity: .55;
+  mix-blend-mode: screen;
+}
+
+.user-pop .user-meta {
+  padding: 4px 8px 12px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, .10) !important;
+  margin-bottom: 8px !important;
+}
+.user-pop .user-meta b {
+  color: #FFFFFF !important;
+  font-size: 13.5px !important;
+  letter-spacing: .2px;
+}
+.user-pop .user-meta span {
+  color: rgba(255, 255, 255, .58) !important;
+  font-size: 11.5px !important;
+  line-height: 1.7;
+}
+.user-pop .user-actions { gap: 8px !important; }
+.user-pop .user-switch,
+.user-pop .user-logout {
+  position: relative;
+  z-index: 1;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+  background: rgba(255, 255, 255, .06) !important;
+  border-radius: 11px !important;
+  padding: 9px 10px !important;
+  font-size: 12.5px !important;
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+.user-pop .user-switch { color: #FFFFFF !important; }
+.user-pop .user-switch:hover {
+  background: rgba(255, 255, 255, .14) !important;
+  border-color: rgba(255, 255, 255, .26) !important;
+}
+.user-pop .user-logout {
+  color: #FF938A !important;
+  border-color: rgba(255, 147, 138, .22) !important;
+  background: rgba(255, 120, 110, .08) !important;
+}
+.user-pop .user-logout:hover {
+  background: rgba(255, 120, 110, .18) !important;
+  border-color: rgba(255, 147, 138, .38) !important;
+  color: #FFB0A8 !important;
+}
+
+/* 液面感补强：顶部更亮的液面反射 + 底部折射亮带 + 边缘微光 */
+.user-pop {
+  background-image:
+    radial-gradient(115% 92% at 50% -18%, rgba(255, 255, 255, .40) 0%, rgba(255, 255, 255, .10) 32%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(120% 150% at 16% -34%, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, .06) 38%, rgba(255, 255, 255, 0) 64%),
+    linear-gradient(178deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .03) 44%, rgba(255, 255, 255, .09) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .52),
+    inset 0 -13px 20px -14px rgba(255, 255, 255, .22),
+    inset 0 0 34px rgba(255, 255, 255, .055),
+    0 0 0 1px rgba(255, 255, 255, .04),
+    0 2px 6px rgba(0, 0, 0, .38),
+    0 22px 54px rgba(0, 0, 0, .64) !important;
+}
+
+/* =========================================================
+ * 兼容与性能
+ * ========================================================= */
+
+/* 1. 产品行：不依赖 :has() 的两列布局（旧 Chromium / 部分国产浏览器不支持 :has，
+      图片会占满整行变成白色大块，白字压在白底上完全看不清） */
+.products li .p-thumb {
+  max-width: 34px !important;
+  max-height: 26px !important;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.products li.has-thumb { grid-template-columns: 34px 1fr !important; }
+.products li.has-thumb .p-thumb { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+.products li.has-thumb .p-nm { grid-column: 2; grid-row: 1; }
+.products li.has-thumb .p-meta { grid-column: 2; grid-row: 2; }
+
+/* 2. 背景模糊只保留必要处：顶栏、弹层、看板玻璃控件。
+      面板与卡片背后是纯黑，模糊没有视觉收益，却让移动端每帧都多算一次大图层，实测帧率被拉到 40 上下。 */
+.panel, .card, .admin-nav, .bottombar, .modal, .ai-panel, .clock-pop,
+.legend, .layer-panel, .hover-tip, .nearby-item, .aplan-wrap, .aplan-side,
+.table-card, .note-page .card, .dash .card, .drawer {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html body .topbar {
+  backdrop-filter: blur(12px) saturate(1.1) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.1) !important;
+}
+html body .modal {
+  backdrop-filter: blur(16px) saturate(1.1) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.1) !important;
+}
+
+/* 3. 看板玻璃控件的扫光改为「悬停才动」，空闲时静止，避免常驻动画占合成线程 */
+body.view-dashboard .dash-toolbar .seg-group::after,
+body.view-dashboard .dash-toolbar .btn-primary::after {
+  animation: none;
+  background-position: 42% 0;
+  opacity: .4;
+}
+body.view-dashboard .dash-toolbar .seg-group:hover::after,
+body.view-dashboard .dash-toolbar .btn-primary:hover::after {
+  animation: liquidSheen 6s cubic-bezier(.45, 0, .55, 1) infinite;
+  opacity: .5;
+}
+
+/* 产品分类标签：原为 #F2F5F9 浅底 + 白字（同样是白底白字） */
+.p-cat {
+  background: rgba(255, 255, 255, .085) !important;
+  color: rgba(255, 255, 255, .66) !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  border-radius: 6px !important;
+  padding: 1px 6px !important;
+}
+
+/* 4. 重绘隔离：地图与列表各自成块，避免一处变化触发整页重绘 */
+.iso3d, .viewport, .plan2d, .canvas-wrap { contain: paint; }
+.merchant-list, .products, .detail-scroll { contain: content; }
+
+/* 5. 面板投影收敛：黑底上大模糊阴影几乎不可见，却要每帧参与合成 */
+.panel, .card, .admin-nav, .table-card {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .04), 0 8px 20px rgba(0, 0, 0, .32) !important;
+}
+
+/* 6. 内容级元素不再投影：72 个「导航」小按钮各自带一层白色光晕，是最贵的部分。
+      深色底上白胶囊本身对比已足够，阴影只留极淡的一层。 */
+.btn, .btn-ghost, .btn-sm, .btn-xs, .chip, .seg, .floor-tab, .merchant-item,
+.nearby-item, .p-thumb, .logo, .user-entry, .dot, .kv, .kpi, .tag, .badge,
+.clock-chip, .role-badge, .search-box {
+  box-shadow: none !important;
+}
+.btn-primary {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .45) !important;
+}
+.btn-primary:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .5) !important;
+}
+
+/* 小尺寸按钮（列表里的「导航」有 70+ 个）完全去掉投影 */
+.btn-xs, .btn-sm { box-shadow: none !important; }
+.btn-xs:hover, .btn-sm:hover { box-shadow: none !important; }
+
+/* 图例/提示浮层：去掉模糊后需要更实的底，否则和地图文字叠在一起 */
+.legend, .layer-panel, .hover-tip, .fps-tag, .view-hint, .iso-hint, .plan-hint {
+  background: rgba(10, 10, 13, .82) !important;
+  border: 1px solid rgba(255, 255, 255, .10) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45) !important;
+}
+.legend-row, .layer-panel label { color: rgba(255, 255, 255, .66) !important; }
+.legend-title { color: rgba(255, 255, 255, .82) !important; }
+
+/* =========================================================
+ * 管理后台：顶栏只保留品牌与身份徽章
+ *   楼层切换 / 演示时钟 / 重新定位 / 模拟断网都是顾客端与演示场景的控件，
+ *   管理员做数据维护时用不到；仿真页仍有自己的断网开关与参数表单，
+ *   楼层平面图页也有页内的楼层选择器，功能不依赖顶栏。
+ * ========================================================= */
+body.view-admin .floor-tabs,
+body.view-admin .top-right .clock-chip,
+body.view-admin .top-right .clock-pop,
+body.view-admin .top-right .btn-locate,
+body.view-admin .top-right .btn-ghost {
+  display: none !important;
+}
+
+/* =========================================================
+ * 液态玻璃：弹窗 + 下拉
+ * ========================================================= */
+
+/* ---------- 弹窗：从白卡改为深色玻璃 ---------- */
+.modal-mask {
+  background: rgba(4, 4, 7, .52) !important;
+  backdrop-filter: blur(10px) saturate(120%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(120%) !important;
+}
+.modal {
+  position: relative;
+  background-color: rgba(19, 19, 24, .62) !important;
+  background-image:
+    radial-gradient(118% 78% at 50% -22%, rgba(255, 255, 255, .36) 0%, rgba(255, 255, 255, .07) 32%, rgba(255, 255, 255, 0) 60%),
+    radial-gradient(88% 108% at 4% 116%, rgba(255, 255, 255, .08) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(102deg, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, .055) 46%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, .12) 0%, rgba(255, 255, 255, .022) 46%, rgba(255, 255, 255, .075) 100%) !important;
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, .16) !important;
+  border-top-color: rgba(255, 255, 255, .54) !important;
+  border-bottom-color: rgba(255, 255, 255, .08) !important;
+  border-radius: 22px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .52),
+    inset 0 -20px 30px -22px rgba(255, 255, 255, .26),
+    inset 0 -1px 1px rgba(255, 255, 255, .10),
+    0 0 0 1px rgba(255, 255, 255, .03),
+    0 2px 8px rgba(0, 0, 0, .40),
+    0 34px 90px rgba(0, 0, 0, .66) !important;
+  color: #F2F2F3 !important;
+}
+.modal-head { border-bottom-color: rgba(255, 255, 255, .09) !important; }
+.modal-head h4 { color: #F5F5F6 !important; letter-spacing: .2px; }
+.modal-head .x { color: rgba(255, 255, 255, .45) !important; }
+.modal-head .x:hover { color: #fff !important; }
+.modal-foot {
+  background: rgba(255, 255, 255, .028) !important;
+  border-top-color: rgba(255, 255, 255, .09) !important;
+}
+.modal .form-row label,
+.modal .mini-label { color: rgba(255, 255, 255, .5) !important; }
+.modal .input,
+.modal .input.sm,
+.modal textarea {
+  background: rgba(255, 255, 255, .07) !important;
+  border-color: rgba(255, 255, 255, .14) !important;
+  color: #F2F2F3 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07) !important;
+}
+.modal .input:focus,
+.modal textarea:focus {
+  background: rgba(255, 255, 255, .085) !important;
+  border-color: rgba(255, 255, 255, .4) !important;
+}
+.modal .btn {
+  background: rgba(255, 255, 255, .075) !important;
+  border-color: rgba(255, 255, 255, .16) !important;
+  color: #EDEDEF !important;
+  border-radius: 999px !important;
+}
+.modal .btn:hover { background: rgba(255, 255, 255, .13) !important; color: #fff !important; }
+.modal .btn-primary,
+.modal .btn-primary:hover {
+  background: #F2F2F3 !important;
+  border-color: transparent !important;
+  color: #0A0A0C !important;
+}
+.modal .hint { color: rgba(255, 255, 255, .38) !important; }
+
+/* ---------- 下拉：原生控件隐藏，自绘按钮占位 ---------- */
+.lg-native { display: none !important; }
+
+.lg-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 32px;
+  min-width: 96px;
+  max-width: 300px;
+  padding: 0 13px;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, .84);
+  cursor: pointer;
+  border-radius: 999px;
+  background-color: rgba(16, 16, 20, .42);
+  background-image:
+    radial-gradient(130% 180% at 16% -20%, rgba(255, 255, 255, .30) 0%, rgba(255, 255, 255, .08) 36%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(168deg, rgba(255, 255, 255, .12) 0%, rgba(255, 255, 255, .04) 46%, rgba(255, 255, 255, .09) 100%);
+  backdrop-filter: blur(14px) saturate(175%);
+  -webkit-backdrop-filter: blur(14px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-top-color: rgba(255, 255, 255, .44);
+  border-bottom-color: rgba(255, 255, 255, .08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .34),
+    inset 0 0 20px rgba(255, 255, 255, .04),
+    0 4px 14px rgba(0, 0, 0, .32);
+  transition: color .2s ease, border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+.lg-select.compact { height: 30px; }
+.lg-select:hover { color: #fff; border-color: rgba(255, 255, 255, .36); }
+.lg-select.open {
+  color: #fff;
+  border-color: rgba(255, 255, 255, .46);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .45),
+    inset 0 0 24px rgba(255, 255, 255, .06),
+    0 0 0 3px rgba(255, 255, 255, .06);
+}
+.lg-select:disabled { opacity: .45; cursor: not-allowed; }
+.lg-val {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1;
+}
+.lg-caret {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 1.4px solid rgba(255, 255, 255, .62);
+  border-bottom: 1.4px solid rgba(255, 255, 255, .62);
+  transform: rotate(45deg);
+  transition: transform .2s ease, margin .2s ease;
+}
+.lg-select.open .lg-caret { margin-top: 2px; transform: rotate(-135deg); }
+
+/* 表单内：宽度跟随同行输入框 */
+.form-row .lg-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+  border-radius: 11px;
+}
+.modal .lg-select { width: 100%; height: 33px; }
+.modal .lg-select.compact { height: 33px; }
+
+/* 弹层：固定在 body 上，避免被 overflow 裁剪 */
+.lg-menu {
+  position: fixed;
+  z-index: 7000;
+  padding: 6px;
+  max-height: 300px;
+  overflow-y: auto;
+  border-radius: 16px;
+  background-color: rgba(17, 17, 22, .64);
+  background-image:
+    radial-gradient(120% 96% at 50% -22%, rgba(255, 255, 255, .30) 0%, rgba(255, 255, 255, .05) 40%, rgba(255, 255, 255, 0) 64%);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-top-color: rgba(255, 255, 255, .34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .36),
+    inset 0 -1px 1px rgba(255, 255, 255, .06),
+    0 20px 48px rgba(0, 0, 0, .62);
+  animation: lgIn .14s ease-out;
+}
+@keyframes lgIn {
+  from { opacity: 0; transform: translateY(-5px) scale(.99); }
+  to   { opacity: 1; transform: none; }
+}
+.lg-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 8px 11px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, .74);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .14s ease, color .14s ease;
+}
+.lg-item:hover { background: rgba(255, 255, 255, .10); color: #fff; }
+.lg-item.on { background: rgba(255, 255, 255, .15); color: #fff; }
+.lg-item.on::after { content: "✓"; font-size: 11px; color: rgba(255, 255, 255, .78); }
+.lg-item:focus-visible { outline: 1px solid rgba(255, 255, 255, .5); outline-offset: -1px; }
+
+/* 后台「楼层平面图」画布：原为 #FBFDFF 白底 */
+.aplan-canvas {
+  background: #0A0A0E !important;
+  border: 1px solid rgba(255, 255, 255, .07);
+  border-radius: 12px !important;
+}
+.aplan-canvas.drawing { background: #0D0B0E !important; }
+.aplan-foot { color: rgba(255, 255, 255, .42) !important; }
+
+/* wide 下拉：内容只有四个字时也要撑开一点，避免和输入框比例失衡 */
+.lg-select.wide { min-width: 180px; }
+
+/* 平面图容器：原为 #fff 卡片 */
+.aplan-stage {
+  background: rgba(255, 255, 255, .03) !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+
+/* 下拉浮层滚动条：全局滚动条是浅灰，深色玻璃上会显成一条白杠 */
+.lg-menu { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .18) transparent; }
+.lg-menu::-webkit-scrollbar { width: 6px; }
+.lg-menu::-webkit-scrollbar-track { background: transparent; }
+.lg-menu::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .18); border-radius: 6px; }
+.lg-menu::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .28); }
+
+/* 文字型按钮（.link）原为品牌深蓝，深色弹窗与面板里几乎看不见 */
+.link, .link:visited { color: rgba(255, 255, 255, .66) !important; }
+.link:hover { color: #fff !important; }
+
+/* 管理端也保留演示时钟：管理员演示营业状态切换时需要 */
+body.view-admin .top-right .clock-chip { display: flex !important; }
+body.view-admin .top-right .clock-pop { display: block !important; }

@@ -1,0 +1,20 @@
+{
+  "name": "gt-mall",
+  "version": "1.0.0",
+  "private": true,
+  "description": "gt广场 · 商场实时监测与室内导航系统",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "rebuild": "bash build.sh",
+    "test": "node test/api.test.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "express": "^4.21.2",
+    "ws": "^8.18.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
