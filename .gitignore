@@ -1,0 +1,23 @@
+# 依赖
+node_modules/
+
+# 运行期数据库与会话密钥（首次启动自动重建，不入库）
+data/gt-mall.db
+data/gt-mall.db-shm
+data/gt-mall.db-wal
+data/.session-secret
+
+# 打包产物
+exports/
+*.zip
+
+# 日志与临时文件
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
