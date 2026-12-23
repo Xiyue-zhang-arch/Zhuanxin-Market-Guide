@@ -3,6 +3,7 @@ const u = require("../utils/util"),
   cents = require("../utils/price");
 Page({
   data: {
+    art: require("../utils/util").API_BASE + "/zx/produce/",
     base: u.API_BASE,
     user: "",
     pass: "",
@@ -21,7 +22,14 @@ Page({
       const { shops, categories } = await api("catalog");
       this.setData({
         claim: claim || null,
-        m: shop || null,
+        m: shop
+          ? {
+              ...shop,
+              displayCover: shop.cover?.startsWith("/sample/")
+                ? this.data.art + "13.png"
+                : u.toImageUrl(shop.cover),
+            }
+          : null,
         categories,
         shops: shops.map((s) => ({
           id: s.id,
@@ -84,6 +92,10 @@ Page({
     const result = await u.chooseAndUploadImage();
     if (result.error) return warn(result.error);
     if (!result.url) return;
+    if (key === "m.cover")
+      this.setData({ "m.displayCover": u.toImageUrl(result.url) });
+    if (key === "edit.imageUrl")
+      this.setData({ editPic: u.toImageUrl(result.url) });
     if (key === "extra")
       this.setData({
         "edit.images": (this.data.edit.images || []).concat(result.url),
@@ -95,6 +107,7 @@ Page({
       (p) => p.id === e.currentTarget.dataset.id,
     );
     this.setData({
+      editPic: product ? require("../utils/api").productPic(product) : "",
       edit: product
         ? { ...product, price: String(product.price) }
         : { unit: "份", price: "", category: this.data.m.category, images: [] },

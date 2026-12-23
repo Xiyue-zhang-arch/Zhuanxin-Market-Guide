@@ -1,8 +1,10 @@
-<view class="wrap" wx:if="{{m}}"><view class="notice">模拟店铺 · 价格与距离仅供演示</view>
-<view class="card"><image class="wide" mode="aspectFill" src="{{m.front}}" data-urls="{{[m.cover]}}" bindtap="preview"/>
-<view class="title">{{m.name}}</view>{{m.areaCode}} · {{m.category}} · {{m.open?'营业中':'休息'}}
-<view class="small">{{m.openTime}} 至 {{m.closeTime}}</view><view>{{m.desc}}</view>
+<view class="wrap" wx:if="{{m}}"><view class="awning"></view>
+<view class="topline"><text class="seal">{{m.areaCode}}</text><text class="grow">{{m.category}}</text><text class="notice">模拟摊位 · 示意图</text></view>
+<view class="hero shopHero"><image wx:if="{{m.sample}}" class="basket" mode="aspectFit" src="{{m.poster}}"/><view class="kicker">{{m.open?'营业中':'休息中'}}</view><view class="title">{{m.name}}</view><view class="hours">{{m.openTime}} 至 {{m.closeTime}}</view></view>
+<image wx:if="{{!m.sample}}" class="wide" mode="aspectFill" src="{{m.front}}" data-urls="{{[m.cover]}}" bindtap="preview"/>
+<view class="card"><view class="small">{{m.desc}}</view>
 <image wx:if="{{m.inside}}" class="wide" src="{{m.room}}" data-urls="{{[m.inside]}}" bindtap="preview"/>
-<view class="row"><picker range="{{nodes}}" range-key="name" bindchange="choose" class="grow">起点　{{position}} ▾</picker><text bindtap="scan">扫码定位</text></view>
-<view class="row"><button class="light" bindtap="save">{{saved?'取消收藏':'收藏'}}</button><button class="grow" bindtap="map" data-kind="merchant" data-id="{{m.id}}" data-plan="1">{{distance===null?'暂不可达':'导航 · '+distance+' 米'}}</button></view></view>
-<view class="card row" wx:for="{{m.products}}" wx:key="id"><image src="{{item.pic}}" data-urls="{{item.photos}}" bindtap="preview" mode="aspectFill"/><view class="grow">{{item.productName}} {{item.soldOut?'今日售罄':''}}<view class="price">¥{{item.price}} / {{item.unit}}</view></view></view></view>
+<view class="origin"><picker range="{{nodes}}" range-key="name" bindchange="choose" class="grow">起点　{{position}} ▾</picker><text bindtap="scan" class="entry">扫码定位</text></view>
+<view class="row actions"><button class="light {{saved?'saved':''}}" bindtap="save">{{saved?'♥ 已收藏':'♡ 收藏'}}</button><button disabled="{{distance===null}}" class="grow" bindtap="map" data-kind="merchant" data-id="{{m.id}}" data-plan="1">{{distance===null?'暂不可达':'导航 · '+distance+' 米'}}</button></view></view>
+<view class="section">摊上好物<text class="small">共 {{m.products.length}} 件 · 模拟价格</text></view>
+<view class="card row" wx:for="{{m.products}}" wx:key="id"><text wx:if="{{!item.pic}}" class="stamp">{{index+1}}</text><image wx:if="{{item.pic}}" src="{{item.pic}}" data-urls="{{item.photos}}" bindtap="preview" mode="aspectFit"/><view class="grow"><view class="bold">{{item.productName}} {{item.soldOut?'今日售罄':''}}</view><view class="price">¥{{item.price}} <text class="small">/ {{item.unit}}</text></view></view></view></view>

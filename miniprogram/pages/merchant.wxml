@@ -1,5 +1,7 @@
-<view class="wrap">
-<view class="notice">模拟经营 · 请使用测试账号及虚构联系人</view>
+<view class="wrap merchant"><view class="awning"></view>
+<view class="topline"><text class="seal">篆新</text><text class="grow">商家工作台</text><text class="notice">模拟经营</text></view>
+<view class="hero shopHero" wx:if="{{!m||edit}}"><image class="basket" src="{{art}}14.png" mode="aspectFit"/><view class="kicker">篆新农贸市场</view><view class="title">{{edit?'商品管理':'我的摊位'}}</view><view class="hours">{{edit?m.name:'请使用虚构联系人'}}</view></view>
+
 <view wx:if="{{!logged}}" class="card"><view class="title">商家登录</view>
 <input placeholder="账号（4 至 24 位英文或数字）" data-key="user" value="{{user}}" bindinput="input"/>
 <input password placeholder="密码（至少 8 位）" data-key="pass" value="{{pass}}" bindinput="input"/>
@@ -10,22 +12,22 @@
 <picker range="{{shops}}" range-key="name" value="{{idx}}" data-key="idx" bindchange="input" class="control">{{shops[idx].name}} ▾</picker>
 <input placeholder="联系人和联系方式" data-key="contact" bindinput="input"/><button bindtap="apply">提交入驻申请</button></view>
 <view wx:elif="{{edit}}" class="card"><view class="title">{{edit.id?'编辑商品':'发布商品'}}</view>
-<input placeholder="商品名称" value="{{edit.productName}}" data-key="edit.productName" bindinput="input"/>
-<picker class="control" range="{{categories}}" bindchange="category">{{edit.category}} ▾</picker>
+商品名称<input placeholder="商品名称" value="{{edit.productName}}" data-key="edit.productName" bindinput="input"/>
+经营分类<picker class="control" range="{{categories}}" bindchange="category">{{edit.category}} ▾</picker>
 售价（元）<input type="digit" value="{{edit.price}}" data-key="edit.price" bindinput="input"/>
 计价单位<input value="{{edit.unit}}" data-key="edit.unit" bindinput="input"/>
-<image wx:if="{{edit.imageUrl}}" src="{{base+edit.imageUrl}}" mode="aspectFill"/>
+<image class="sample" wx:if="{{editPic}}" src="{{editPic}}" mode="aspectFit"/>
 <view class="row"><button class="light" data-key="edit.imageUrl" bindtap="upload">上传主图</button><button wx:if="{{!edit.images||6>edit.images.length}}" class="light" data-key="extra" bindtap="upload">添加附图 {{edit.images.length||0}}/6</button></view>
 <view class="row"><button bindtap="cancel" class="light">取消</button><button class="grow" bindtap="publish">保存商品</button></view></view>
 <block wx:else>
-<view class="hero"><view class="title">{{m.name}}</view>{{m.areaCode}} · 店铺浏览 {{m.views}} 次
+<view class="hero shopHero"><image class="basket" src="{{art}}14.png" mode="aspectFit"/><view class="title">{{m.name}}</view>{{m.areaCode}} · 店铺浏览 {{m.views}} 次
 <view class="row"><button class="hot grow" bindtap="edit">新增商品</button></view></view>
-<view class="card">营业中　<switch checked="{{m.open}}" color="#155844" data-key="m.open" bindchange="input"/>
-<input value="{{m.name}}" data-key="m.name" bindinput="input"/>
-<textarea maxlength="400" value="{{m.desc}}" data-key="m.desc" bindinput="input"/>
+<view class="card"><view class="row"><text class="grow bold">{{m.open?'营业中':'休息中'}}</text><switch checked="{{m.open}}" color="#155844" data-key="m.open" bindchange="input"/></view>
+店铺名称<input value="{{m.name}}" data-key="m.name" bindinput="input"/>
+店铺介绍<textarea maxlength="400" value="{{m.desc}}" data-key="m.desc" bindinput="input"/>
 <view class="row"><picker mode="time" value="{{m.openTime}}" data-key="m.openTime" bindchange="input" class="control">开门 {{m.openTime}}</picker>
 <picker mode="time" value="{{m.closeTime}}" data-key="m.closeTime" bindchange="input" class="control">关门 {{m.closeTime}}</picker></view>
-<view class="row"><image wx:if="{{m.cover}}" src="{{base+m.cover}}" mode="aspectFill"/><button class="light" data-key="m.cover" bindtap="upload">更换门头</button></view>
+<view class="row"><image wx:if="{{m.cover}}" src="{{m.displayCover}}" mode="aspectFit"/><text wx:if="{{m.displayCover===art+'13.png'}}" class="small">示意图</text><button class="light" data-key="m.cover" bindtap="upload">更换门头</button></view>
 <view class="row"><image wx:if="{{m.inside}}" src="{{base+m.inside}}" mode="aspectFill"/><button class="light" data-key="m.inside" bindtap="upload">上传店内照片</button></view>
 <button bindtap="profile">保存店铺信息</button></view>
 <view class="card" wx:for="{{m.products}}" wx:key="id">{{item.productName}}　¥{{item.price}} / {{item.unit}}

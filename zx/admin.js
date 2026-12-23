@@ -62,7 +62,7 @@ Vue.createApp({
 <button @click="call('review')">摊位审核与设施</button>
 <section v-if="show">
 <button style="float:right" @click="show=false">关闭</button>
-<h2>模拟区管理</h2><p style="color:#ffbd85">{{error}}</p>
+<h2><img src="/zx/produce/14.png" width="66" alt="">篆新市场 · 模拟区管理</h2><p style="color:#ac3a22">{{error}}</p>
 <h3>认领审核</h3><p v-if="!claims.length">还没有申请</p>
 <p v-for="a in claims" :key="a.user_id">{{a.username}} · {{a.name}} · {{a.contact}} · {{a.status}}
 <button v-if="a.status!=='approved'" @click="review(a,'approved')">批准</button>

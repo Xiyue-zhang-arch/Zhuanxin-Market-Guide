@@ -20,7 +20,7 @@ function steps(points) {
   }));
 }
 Page({
-  data: { src: "", error: "", steps: [] },
+  data: { art: API_BASE + "/zx/produce/", src: "", error: "", steps: [] },
   async onLoad(q) {
     this.url =
       API_BASE +

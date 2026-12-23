@@ -1,7 +1,6 @@
 <web-view wx:if="{{src}}" src="{{src}}" binderror="failed"></web-view>
-<view class="wrap" wx:else>
-<view class="notice">模拟路网 · 方位按示意图标注，不能用于现场导航</view>
-<view class="hero" wx:if="{{name}}"><view class="small">从 {{start}} 出发</view><view class="title">前往 {{name}}</view><view wx:if="{{distance}}">步行 {{distance}} 米</view></view>
-<view class="card" wx:if="{{steps.length}}"><view class="row" wx:for="{{steps}}" wx:key="index"><text class="pill active">{{index+1}}</text>向{{item.direction}}走 {{item.distance}} 米</view></view>
-<view class="notice">{{error}} {{mapError}}</view>
-<button wx:if="{{!error}}" bindtap="open">打开三维地图</button></view>
+<view class="wrap" wx:else><view class="awning"></view>
+<view class="topline"><text class="seal">步行</text>篆新市场 · 路线单</view>
+<view class="hero shopHero" wx:if="{{name}}"><image class="basket" mode="aspectFit" src="{{art}}16.png"/><view class="kicker">从 {{start}} 出发</view><view class="title">{{name}}</view><view class="hours" wx:if="{{distance}}">步行 {{distance}} 米</view></view>
+<view class="card receipt" wx:if="{{steps.length}}"><view class="row step" wx:for="{{steps}}" wx:key="index"><text class="marker">{{index+1}}</text><text class="grow">向{{item.direction}}走</text><text class="bold">{{item.distance}} 米</text></view><view class="row step"><text class="marker last">终</text>抵达 {{name}}</view></view>
+<view class="notice">{{error}} {{mapError}}</view><button class="full" wx:if="{{!error}}" bindtap="open">打开三维地图　↗</button><view class="notice foot">模拟路网 · 方位按示意图标注，请勿用于现场导航</view></view>

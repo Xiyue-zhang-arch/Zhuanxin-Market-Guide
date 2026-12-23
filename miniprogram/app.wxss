@@ -1,11 +1,74 @@
-page{background:#f8f6ed;color:#163d31;font:30rpx/1.6 sans-serif;--td-brand-color:#155d46}
-.wrap{padding:28rpx 28rpx 90rpx}.hero,.card{border-radius:28rpx;background:white;padding:28rpx;margin:20rpx 0;box-shadow:0 6rpx 24rpx #23472808}
-.hero{background:#145845;color:#fff}.title{font-size:40rpx;font-weight:700;margin:8rpx 0}.small{font-size:25rpx;color:#66786d}.hero .small{color:#e1eedc}
-.row,.tabs{display:flex;align-items:center;gap:14rpx;flex-wrap:wrap;margin:18rpx 0}.grow{flex:1;min-width:180rpx}
-button,button:not([size]){font-size:30rpx;line-height:1.5;padding:20rpx 24rpx;margin:0;width:auto;border-radius:20rpx;background:#145845;color:white;font-weight:600}
-button:after{border:none}button.light,button.light:not([size]){background:#e5efe5;color:#12523c}
-button.hot,button.hot:not([size]){background:#f6c478;color:#502f0e}
-input,textarea,.control{background:#f4f5ee;padding:20rpx;border-radius:16rpx;margin:16rpx 0;height:auto;width:auto}
-image{width:150rpx;height:116rpx;border-radius:16rpx;background:#eeebdf}.wide{width:100%;height:360rpx}
-.price{color:#b44d19;font-weight:bold}.pill{padding:12rpx 20rpx;background:white;border-radius:40rpx;font-size:27rpx}.active{background:#155844;color:white}
-.notice{font-size:24rpx;color:#89491d}.line{border-top:1rpx solid #e5e8de;padding-top:16rpx}
+page{background:#faf7ed;color:#213f32;font:29rpx/1.55 "PingFang SC","Microsoft YaHei",sans-serif;--td-brand-color:#175842;--td-search-bg-color:#fff;--td-search-height:86rpx;--td-search-padding:0;--td-search-radius:24rpx}
+.wrap{padding:0 30rpx 82rpx}
+.awning{height:19rpx;margin:0 -30rpx;background:repeating-linear-gradient(90deg,#246249 0,#246249 46rpx,#f8e8bd 46rpx,#f8e8bd 90rpx,#df6440 90rpx,#df6440 136rpx,#f8e8bd 136rpx,#f8e8bd 180rpx);border-bottom:3rpx solid #543e1815}
+.row,.tabs,.origin,.section,.topline{display:flex;align-items:center;gap:16rpx}
+.topline,.origin,.section{justify-content:space-between}
+.topline{font-weight:600;font-size:25rpx;padding:23rpx 0}
+.seal{display:inline-block;color:#b84321;border:3rpx double #c8512e;transform:rotate(-5deg);border-radius:9rpx;font: bold 24rpx/1.4 serif;padding:3rpx 8rpx}
+.grow{flex:1;min-width:0}
+.entry{font-size:25rpx;font-weight:600;color:#145b42;padding:6rpx 0}
+.hero{position:relative;background:#f4e5be;border-radius:30rpx;overflow:hidden;padding:34rpx;isolation:isolate;border:2rpx solid #e7d5a7}
+.market{background:linear-gradient(110deg,#f9eccb,#f5e4b9)}
+.sun{position:absolute;border-radius:50%;width:305rpx;height:305rpx;right:5rpx;bottom:-18rpx;background:#e9b658}
+image{width:150rpx;height:132rpx;border-radius:18rpx}
+.hero .basket,.hero .chilli{position:absolute;border-radius:0;pointer-events:none}
+.hero .basket{right:6rpx;bottom:6rpx;width:351rpx;height:336rpx;transform:rotate(5deg)}
+.hero .chilli{right:254rpx;bottom:-11rpx;width:140rpx;height:125rpx;transform:rotate(28deg)}
+.headline,.title,.section{font-family:"Songti SC","STKaiti","KaiTi",serif;font-weight:900;color:#144d38}
+.headline{font-size:66rpx;line-height:1.12;letter-spacing:2rpx;margin:11rpx 0 22rpx}
+.kicker{font-size:23rpx;letter-spacing:4rpx;font-weight:700;color:#964323}
+.title{font-size:43rpx;margin:5rpx 0 16rpx}
+.shopHero .title,.shopHero .kicker,.shopHero .hours{max-width:64%;overflow-wrap:anywhere}
+.shopHero .basket{width:237rpx;height:205rpx;right:12rpx;bottom:10rpx}
+.hours{color:#685739;font-size:26rpx}
+.origin{padding:22rpx 0;font-size:27rpx}
+.bold{font-size:31rpx;font-weight:700;overflow-wrap:anywhere}
+.small,.notice{font-size:24rpx;color:#64776c;font-weight:400}
+.notice{color:#8a5230}.foot{text-align:center;margin-top:24rpx}
+.searchBox{border:2rpx solid #cedbc9;border-radius:24rpx;background:white;overflow:hidden}
+.tabs{justify-content:space-between;border-bottom:2rpx solid #dcded1;margin:9rpx 0 20rpx;gap:0}
+.tab{padding:22rpx 4rpx 14rpx;color:#647165;border-bottom:6rpx solid transparent;font-size:28rpx}
+.chosen{color:#144d38;border-color:#df5d35;font-weight:bold}
+.categories{display:flex;flex-wrap:wrap;gap:12rpx}
+.pill{background:#f1edde;padding:10rpx 20rpx;border-radius:40rpx;font-size:25rpx}
+.active{background:#1e5e47;color:#fff}
+.section{font-size:35rpx;margin:30rpx 0 12rpx}
+.section .small{font-family:sans-serif}
+.card{padding:26rpx;border-radius:24rpx;border:2rpx solid #ebe6d8;background:#fffef9;margin:17rpx 0;box-shadow:0 6rpx 18rpx #71582508}
+.ticket,.marker{display:flex;align-items:center;justify-content:center;background:#e3eddb;color:#1b5941;font-weight:bold}
+.ticket,.mini{width:88rpx;height:88rpx;border-radius:15rpx}
+.ticket{background:#185b43;color:#fff;box-shadow:inset 0 0 0 5rpx #185b43,inset 0 0 0 7rpx #e5dbac;font: bold 32rpx monospace}
+.marker{width:64rpx;height:64rpx;border-radius:50%}
+.last{background:#e56637;color:white}
+.distance{color:#235b42;font-size:26rpx;font-weight:600}
+.goods{margin-top:19rpx;padding:9rpx 15rpx;border-radius:17rpx;background:#f9f4e6}
+.goods image{width:155rpx;height:127rpx}
+.price{font-size:36rpx;color:#bd4724;font-weight:bold}
+.actions{margin-top:18rpx}
+.wide{width:100%;height:320rpx;margin-top:16rpx}
+button,button:not([size]){font-size:29rpx;line-height:1.5;padding:19rpx 21rpx;margin:0;width:auto;border-radius:17rpx;background:#175942;color:white;font-weight:600;transition:transform .16s}
+button:active{transform:scale(.96)}
+button:after{border:none}
+button.light,button.light:not([size]){background:#eaf1e4;color:#18503a}
+button.hot,button.hot:not([size]){background:#bb4425;color:white}
+.market button.hot:not([size]){display:inline-block;padding:16rpx 27rpx;border-radius:45rpx;font-size:27rpx}
+button.full:not([size]){width:100%}
+button.saved:not([size]){animation:pop .32s ease-out;background:#ffe7dc;color:#b83a21}
+@keyframes pop{50%{transform:scale(1.09)}}
+.empty{text-align:center;padding:44rpx 12rpx}
+.receipt{border-bottom:3rpx dashed #c2b496}
+.step{padding:16rpx 0;border-bottom:1rpx dashed #dbdbcb}
+.step:last-child{border:0}
+input,textarea,.control{background:#f6f4e9;padding:19rpx;border-radius:15rpx;margin:14rpx 0 22rpx;height:auto;width:auto;box-sizing:border-box}
+textarea{height:165rpx;width:100%}
+.merchant .row{margin:16rpx 0;flex-wrap:wrap}
+.merchant .row button:not([size]){font-size:28rpx;padding:19rpx 17rpx}
+.merchant .row .grow{min-width:125rpx}
+.merchant .card>.row:first-child{margin-top:0;border-bottom:2rpx dashed #d7d5c8;padding-bottom:18rpx}
+.merchant .hero button:not([size]){max-width:60%}
+.merchant .card{font-size:28rpx}
+.merchant .card>.title{font-size:38rpx}
+.merchant .row .control{margin:0}
+.merchant .sample{height:182rpx;width:215rpx;display:block;margin:12rpx auto}
+
+.stamp{border:2rpx dashed #bb8b5e;color:#915933;background:#fbf0d8;border-radius:50%;font:bold 27rpx monospace;width:56rpx;height:56rpx;display:flex;align-items:center;justify-content:center}

@@ -100,6 +100,18 @@ Vue.createApp(
       clearInterval(this.timer);
     },
     methods: {
+      productArt(p) {
+        if (p.imageUrl?.startsWith("/uploads/")) return p.imageUrl;
+        if (!p.imageUrl?.startsWith("/sample/")) return "";
+        const key = {
+          鲜花饼: "06",
+          野生菌: "01",
+          牛肝菌: "01",
+          米线: "07",
+          饵块: "08",
+        }[p.productName];
+        return key ? "/zx/produce/" + key + ".png" : "";
+      },
       visibility() {
         this.store.runtime.scene?.setAutoRotate(
           !document.hidden && this.rotating,
@@ -142,7 +154,11 @@ Vue.createApp(
         this.labels = false;
         this.store.runtime.scene.setLabelMode("off");
         const m = this.shops.find((x) => x.id === event.detail.id);
-        if (!m) {this.detail=null;this.mode(false);return}
+        if (!m) {
+          this.detail = null;
+          this.mode(false);
+          return;
+        }
         if (m) {
           this.detail = m;
           this.store.runtime.scene.inspect(m);
@@ -239,7 +255,7 @@ Vue.createApp(
 </div>
 <div v-if="drawer" class="shade" @click="drawer=false"></div>
 <aside class="hudPanel directory" :class="{expanded:drawer}">
-<h2>市场索引 <button class="dismiss" @click="drawer=false">×</button><small>1F</small></h2>
+<h2><img class="iconBasket" src="/zx/produce/13.png" alt="">市场索引 <button class="dismiss" @click="drawer=false">×</button><small>1F</small></h2>
 <div class="tabs"><button :class="{on:!fac}" @click="tab(false)">商户 {{shops.length}}</button><button :class="{on:fac}" @click="tab(true)">设施 {{facilities.length}}</button></div>
 <input v-model="query" type="search" :placeholder="fac?'搜索公共设施':'搜索店铺、商品或摊位号'"/>
 <div class="places"><button v-for="item in items" :key="item.id" :class="{current:m?.id===item.id}" @click="pick(item)">
@@ -250,7 +266,7 @@ Vue.createApp(
 <section class="hudPanel place">
 <h2>路线导航 <small>1F</small></h2>
 <label>起点<select v-model="start" @change="locate"><option v-for="n in locations" :key="n.code" :value="n.code">{{n.name}}</option></select></label>
-<div class="destination"><div><small>{{m?.areaCode||'目的地'}}　{{m?.category||''}}</small>
+<div class="destination"><img class="food" v-if="goods.length&&productArt(goods[0])" :src="productArt(goods[0])" alt=""><div><small>{{m?.areaCode||'目的地'}}　{{m?.category||''}}</small>
 <strong>{{m?.name||'请选择目的地'}}</strong></div>
 <button v-if="m" @click="clear" aria-label="清除目的地">×</button></div>
 <p v-if="m?.category">{{m.open?'营业中':'休息中'}}　{{m.openTime}} – {{m.closeTime}}</p>
@@ -261,7 +277,7 @@ Vue.createApp(
 <button v-if="active" @click="store.clearRoute()">停止</button></div>
 </section>
 <section class="hudPanel stock"><h2>{{goods.length?'主营商品':'公共设施'}} <small>{{goods.length||facilities.length}}</small></h2>
-<div v-if="goods.length" class="list"><div v-for="p in goods"><span>{{p.productName}}</span><b>{{p.soldOut?'已售罄':'¥'+p.price+' / '+p.unit}}</b></div></div>
+<div v-if="goods.length" class="list"><div v-for="p in goods"><img class="food" v-if="productArt(p)" :src="productArt(p)" alt=""><span>{{p.productName}}</span><b>{{p.soldOut?'已售罄':'¥'+p.price+' / '+p.unit}}</b></div></div>
 <div v-else class="list"><button v-for="f in facilities" @click="tab(true);pick(f)">{{f.name}} <b>›</b></button></div></section>
 </aside>
 <footer class="hudFoot"><span><i></i>当前位置</span><span><i></i>导航路线</span><span><i></i>目的地</span><small>模拟布局 · 请勿用于现场寻路</small></footer>

@@ -9,6 +9,7 @@ const {
 } = require("../utils/api");
 Page({
   data: {
+    art: require("../utils/util").API_BASE + "/zx/produce/",
     q: "",
     category: "",
     mode: "逛摊位",
@@ -44,7 +45,18 @@ Page({
             ? m.inside
             : true,
       )
-      .map(photo);
+      .map(photo)
+      .map((m) => {
+        const exact = m.products.filter((p) => p.productName.includes(q));
+        return {
+          ...m,
+          showcase: category
+            ? m.products
+            : q && exact.length
+              ? exact
+              : m.products.slice(0, 1),
+        };
+      });
     this.setData({
       ...r,
       shops,

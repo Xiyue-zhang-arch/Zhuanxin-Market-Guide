@@ -26,16 +26,30 @@ function preview(e) {
   const urls = e.currentTarget.dataset.urls.map(u.toImageUrl);
   wx.previewImage({ urls, current: urls[0] });
 }
+const art = u.API_BASE + "/zx/produce/";
+function productPic(p) {
+  if (!p.imageUrl?.startsWith("/sample/")) return u.toImageUrl(p.imageUrl);
+  const key = {
+    鲜花饼: "06",
+    野生菌: "01",
+    牛肝菌: "01",
+    米线: "07",
+    饵块: "08",
+  }[p.productName];
+  return key ? art + key + ".png" : "";
+}
 function photo(m) {
+  const products = m.products.map((p) => {
+    const pic = productPic(p);
+    return { ...p, pic, photos: [pic, ...(p.images || [])].filter(Boolean) };
+  });
   return {
     ...m,
+    sample: !m.cover || m.cover.startsWith("/sample/"),
+    poster: products.find((p) => p.pic)?.pic || art + "13.png",
     front: u.toImageUrl(m.cover),
     room: u.toImageUrl(m.inside),
-    products: m.products.map((p) => ({
-      ...p,
-      pic: u.toImageUrl(p.imageUrl),
-      photos: [p.imageUrl, ...(p.images || [])],
-    })),
+    products,
   };
 }
 function origin() {
@@ -61,4 +75,14 @@ function choose(e) {
   wx.setStorageSync("origin", this.data.nodes[e.detail.value].code);
   this.onShow();
 }
-module.exports = { api, warn, preview, photo, origin, map, scan, choose };
+module.exports = {
+  productPic,
+  api,
+  warn,
+  preview,
+  photo,
+  origin,
+  map,
+  scan,
+  choose,
+};

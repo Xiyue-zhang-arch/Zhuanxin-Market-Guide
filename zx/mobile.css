@@ -163,3 +163,9 @@
 .tour .stage {
   margin-bottom: 65px;
 }
+#ops-market section{color:#234635;background:#fffaf0;border:1px solid #cebda3;border-top:8px solid #e36d45}
+#ops-market h2{display:flex;align-items:center;gap:16px;color:#164a38;font-family:KaiTi,serif}
+#ops-market h3{color:#16553f;border-top:1px dashed #d9cfb6;padding-top:15px}
+#ops-market button{background:#185942;color:white}
+#ops-market input,#ops-market select{color:#254835;background:#f0eddf;border:1px solid #ddd5bc}
+#ops-market input::placeholder{color:#6d7364}
