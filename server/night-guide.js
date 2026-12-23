@@ -83,37 +83,6 @@ function platform(THREE, g, W, D, y, slab) {
     ),
   );
 }
-function roof(THREE, grp, m, h) {
-  const geom = new THREE.BoxGeometry(m.w * 0.93, 0.14, m.d * 0.93);
-  const cap = new THREE.Mesh(
-    geom,
-    new THREE.MeshBasicMaterial({
-      color: 0x6deaff,
-      transparent: true,
-      opacity: 0.26,
-    }),
-  );
-  cap.position.y = h + 0.08;
-  grp.add(cap);
-  const border = new THREE.LineSegments(
-    new THREE.EdgesGeometry(geom),
-    new THREE.LineBasicMaterial({ color: 0x9aeaff }),
-  );
-  border.position.y = h + 0.16;
-  grp.add(border);
-  for (const t of [0.18, 0.55]) {
-    const trim = new THREE.Mesh(
-      new THREE.BoxGeometry(m.w * 0.95, 0.09, m.d * 0.95),
-      new THREE.MeshBasicMaterial({
-        color: 0x70cfff,
-        transparent: true,
-        opacity: 0.78,
-      }),
-    );
-    trim.position.y = h * t;
-    grp.add(trim);
-  }
-}
 module.exports = (html) => {
   const palette = [
     "#2876ee",
@@ -124,6 +93,86 @@ module.exports = (html) => {
     "#168fdc",
   ];
   return html
+    .replace("ctrl.tTheta = Math.PI * 0.85;", "ctrl.tTheta = Math.PI*.85+Math.round((ctrl.theta-Math.PI*.85)/(Math.PI*2))*Math.PI*2;")
+    .replace("var k = 0.18, EPS", "var k = 1-Math.exp(-dt*6), EPS")
+
+    .replace(
+      "if (labelMode === 'off') { it.label.visible = isSel || isHov;",
+      "if (labelMode === 'off') { it.label.visible = false;",
+    )
+    .replace(
+      "declutterLabels();",
+      "declutterLabels();userLabel.visible=labelMode!=='off';userSphere.visible=userRing.visible=labelMode!=='off';",
+    )
+    .replace("var isHov = hovered &&", "var isHov = !!hovered &&")
+    .replace(
+      "if (updateCamera(dt)) dirty = true;",
+      `if (updateCamera(dt)) dirty = true;
+      if(routeState && routeState.playing && !routeState.paused && routeState.flares){
+        routeState.flares.forEach((f,i)=>f.position.copy(routeState.curve.getPointAt((routeState.t*3+i/6)%1)).y+=.4)
+      }`,
+    )
+    .replace(
+      "return routeState;",
+      `routeState.flares=Array.from({length:6},(_,i)=>{
+const f=new THREE.Mesh(new THREE.SphereGeometry(.43,10,8),new THREE.MeshBasicMaterial({color:0xf4ffff}))
+f.position.copy(curve.getPointAt(i/6));routeGroup.add(f);return f
+});return routeState;`,
+    )
+    .replace("</head>", '<script src="/zx/sand.js"></script></head>')
+    .replace(
+      "buildShops(g, fl.no);",
+      "buildShops(g, fl.no);global.marketModel(THREE,g,fl.no,data,floorY(fl.no));",
+    )
+    .replace(
+      "var grid = new THREE.GridHelper",
+      "const orbit=global.marketOrbit(THREE,scene,CENTER);var grid = new THREE.GridHelper",
+    )
+    .replace(
+      "grp.add(edge);",
+      "edge.material.color.setHex(0xffbb38);edge.visible=false;grp.add(edge);box.userData.outline=edge;",
+    )
+    .replace(
+      "var isSel = String(selectedId) === String(id);",
+      "var isSel = String(selectedId) === String(id);it.mesh.userData.outline.visible=isSel && labelMode!=='off';",
+    )
+    .replace(
+      "var now = performance.now();\n      var dt = Math.min(0.05, clock.getDelta());",
+      "var now=performance.now();var dt=Math.min(.12,clock.getDelta());",
+    )
+    .replace(
+      "if (ctrl.autoRotate) ctrl.tTheta += dt * 0.12;",
+      `if(ctrl.autoRotate){ctrl.tTheta+=dt*.16;orbit.rotation.y-=dt*.042;}`,
+    )
+    .replace(
+      "setAutoRotate: function",
+      `tourView:function(mode){
+ const aspect=container.clientWidth/Math.max(1,container.clientHeight)
+ ctrl.tTarget.copy(CENTER);ctrl.tPhi=mode==='top'?1.535:.53
+ ctrl.tRadius=Math.max(mode==='top'?133:149,(mode==='top'?130:165)/aspect)
+ ctrl.tTheta=Math.PI* .84 + Math.round((ctrl.theta-Math.PI*.84)/(Math.PI*2))*Math.PI*2
+ if(mode==='top')ctrl.tTheta=Math.PI+Math.round((ctrl.theta-Math.PI)/(Math.PI*2))*Math.PI*2
+ invalidate()
+ },inspect:function(m){
+ ctrl.tTarget.set(m.x,dispY(m.floorNo)+2.6,m.z+(m.door.z>m.z?3.7:-3.7))
+ ctrl.tPhi=.35;ctrl.tRadius=Math.max(20,15*container.clientHeight/container.clientWidth)
+ const az=(m.door.z>m.z?0:Math.PI)+.39
+ ctrl.tTheta=az+Math.round((ctrl.theta-az)/(Math.PI*2))*Math.PI*2;invalidate()
+ },setAutoRotate: function`,
+    )
+    .replace(
+      "var scene = global.Scene3D.create",
+      "var scene = global.Scene3D.create",
+    )
+    .replace(
+      "scene.on('select', function (info) {",
+      "scene.on('select', function (info) { global.dispatchEvent(new CustomEvent('market-pick',{detail:info}));",
+    )
+    .replace("if (userGroup.visible) {", "if (userGroup.visible) {")
+    .replace(
+      "renderer.render(scene, camera);",
+      "renderer.render(scene, camera);",
+    )
     .replace("uiPref('layerOpen', true)", "false")
     .replace(
       "open: '#96B78A', closing: '#D6AA69'",
@@ -164,10 +213,10 @@ module.exports = (html) => {
     )
     .replace(
       "grp.add(box);",
-      "grp.add(box);(" + roof.toString() + ")(THREE,grp,m,h);",
+      "box.material.colorWrite=false;box.material.depthWrite=false;grp.add(box);",
     )
     .replace("g.add(lb);", "lb.visible=false;")
-    .replace("var h = 2.3;", "var h = 3.7;")
+    .replace("var h = 2.3;", "var h = 5.5;")
     .replace(
       "color: COLOR.corridor, transparent: true, opacity: 0.055",
       "color: 0x338fff, transparent: true, opacity: 0.23",

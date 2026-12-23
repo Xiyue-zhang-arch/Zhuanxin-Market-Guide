@@ -6,6 +6,10 @@ Vue.createApp(
     data() {
       return {
         query: "",
+        sand: false,
+        rotating: false,
+        labels: false,
+        detail: null,
         drawer: false,
         fac: false,
         clock: "",
@@ -60,6 +64,11 @@ Vue.createApp(
         return Math.round(100 * this.nav.progress) || 0;
       },
     },
+    watch: {
+      "st.viewMode"(v) {
+        if (v !== "3d" && this.sand) this.mode(false);
+      },
+    },
     mounted() {
       const tick = () =>
         (this.clock = new Date().toLocaleTimeString("zh-CN", {
@@ -75,11 +84,82 @@ Vue.createApp(
           n.code,
       }));
       this.start = this.st.userPos?.nodeCode;
+      const q = new URLSearchParams(location.search);
+      if (this.store.runtime.scene && (q.has("sand") || !q.has("id")))
+        this.mode(true);
+      window.addEventListener("market-pick", this.focus);
+      document
+        .querySelector(".canvas-wrap")
+        ?.addEventListener("pointerdown", this.stop);
+      document
+        .querySelector(".canvas-wrap")
+        ?.addEventListener("wheel", this.stop);
+      document.addEventListener("visibilitychange", this.visibility);
     },
     beforeUnmount() {
       clearInterval(this.timer);
     },
     methods: {
+      visibility() {
+        this.store.runtime.scene?.setAutoRotate(
+          !document.hidden && this.rotating,
+        );
+      },
+      stop() {
+        this.rotating = false;
+        this.visibility();
+      },
+      rotate() {
+        if (this.detail) this.wide();
+        this.rotating = !this.rotating;
+        this.visibility();
+      },
+      wide() {
+        this.detail = null;
+        this.store.runtime.scene?.tourView("wide");
+      },
+      mode(on) {
+        const scene = this.store.runtime.scene;
+        if (on && !scene) return;
+        this.sand = on;
+        document.body.classList.toggle("model", on);
+        this.rotating =
+          on && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        this.visibility();
+        scene?.setLabelMode(on && !this.labels ? "off" : "declutter");
+        if (on) this.st.viewMode = "3d";
+        this.detail = null;
+        this.$nextTick(() =>
+          requestAnimationFrame(() => {
+            if (on) this.wide();
+            else scene?.resetCamera();
+          }),
+        );
+      },
+      focus(event) {
+        if (!this.sand) return;
+        this.stop();
+        this.labels = false;
+        this.store.runtime.scene.setLabelMode("off");
+        const m = this.shops.find((x) => x.id === event.detail.id);
+        if (!m) {this.detail=null;this.mode(false);return}
+        if (m) {
+          this.detail = m;
+          this.store.runtime.scene.inspect(m);
+        }
+      },
+      toggleNames() {
+        this.labels = !this.labels;
+        this.store.runtime.scene.setLabelMode(
+          this.labels ? "declutter" : "off",
+        );
+      },
+      begin() {
+        this.mode(false);
+        this.$nextTick(() => {
+          if (!this.active) this.go();
+        });
+      },
       pick(m) {
         if (this.st.routeTargetId !== m.id) this.store.clearRoute();
         this.store.select({
@@ -112,6 +192,13 @@ Vue.createApp(
         this.store.clearSelection();
       },
       zoom(f) {
+        if (this.sand) {
+          this.stop();
+          if (f === 1) {
+            this.wide();
+            return;
+          }
+        }
         if (this.st.viewMode === "2d")
           document
             .querySelectorAll(".plan-tools button")
@@ -135,7 +222,18 @@ Vue.createApp(
 <span class="city"><i></i>昆明　/　篆新农贸市场</span>
 <h1>篆 新 智 慧 导 览</h1><span class="time">模拟数据　<b>{{clock}}</b></span>
 </header>
-<div class="hudMode">
+<div v-if="sand" class="modelTools">
+<button @click="rotate">{{rotating?'Ⅱ　暂停环绕':'▷　自动环绕'}}</button>
+<button @click="stop();wide()">全景</button>
+<button @click="stop();detail=null;store.runtime.scene.tourView('top')">俯视</button>
+<button :class="{on:labels}" @click="toggleNames">店名</button>
+<button class="primary" @click="mode(false)">导览</button>
+</div>
+<div v-if="sand" class="modelInfo">
+<div v-if="detail"><b>{{detail.name}}</b>　{{detail.areaCode}} <button @click="begin">去这里</button></div>
+<span v-else>拖动旋转　·　缩放查看细节　·　点击摊位进入近景</span></div>
+<div class="hudMode" v-show="!sand">
+<button class="modelBtn" v-if="store.runtime.scene" @click="mode(true)">沙盘</button>
 <button class="find" @click="drawer=!drawer" aria-label="查找店铺与设施"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
 <button v-for="v in ['3d','2d','iso']" :key="v" :class="{on:st.viewMode===v}" @click="st.viewMode=v">{{v==='3d'?'三维视图':v==='2d'?'二维平面图':'等距三维'}}</button>
 </div>

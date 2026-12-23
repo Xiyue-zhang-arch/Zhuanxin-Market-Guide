@@ -184,6 +184,25 @@ async function browser() {
     await p.locator(".actions .primary").click();
     assert(await p.evaluate(() => window.__mallStore.state.nav.paused));
     console.log("map switch, search, route, origin and pause OK");
+    await p.goto(base + "/guide?sand=1");
+    await p.locator(".modelTools").waitFor({timeout:6000});
+    const rotates=()=>p.evaluate(()=>window.__mallStore.runtime.scene.isAutoRotate())
+    assert(await rotates())
+    await p.locator(".modelTools button").first().click()
+    assert(!await rotates())
+    await p.locator(".modelTools button").nth(2).click()
+    await p.waitForTimeout(1400)
+    const hit=await p.evaluate(()=>{
+      const rect=window.__mallStore.runtime.scene.__labelRects()[0]
+      return [rect.x+rect.w/2,rect.y+rect.h/2]
+    })
+    await p.touchscreen.tap(...hit)
+    await p.locator(".modelInfo button").waitFor({timeout:2500})
+    await p.waitForTimeout(1000)
+    await p.locator(".modelInfo button").click()
+    assert.equal((await route()).at(-1),"shop_1000")
+    assert(!await rotates())
+    console.log("sand table, overhead view, tap focus and navigation OK")
     await p.goto(base + "/");
     await p.evaluate(() => MallUI.Auth.login("admin", "Admin@2026", false));
     await p

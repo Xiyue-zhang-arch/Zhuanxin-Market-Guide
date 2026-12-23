@@ -666,5 +666,91 @@ body.tour #app .app-main {
     top: 90px;
   }
 }
-#zx-card .place select.lg-native{display:block!important;appearance:auto!important}
-#zx-card .place .lg-select{display:none!important}
+#zx-card .place select.lg-native {
+  display: block !important;
+  appearance: auto !important;
+}
+#zx-card .place .lg-select {
+  display: none !important;
+}
+body.tour.model #app {
+  inset: 0 !important;
+}
+.model .directory,
+.model .routeSide,
+.model .hudFoot,
+.model .hover-tip {
+  display: none !important;
+}
+.model .hudZoom {
+  right: 24px;
+  bottom: 110px;
+}
+.modelTools,
+.modelInfo {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+.modelTools {
+  bottom: 22px;
+  padding: 6px;
+  background: #061947e6;
+  border: 1px solid #3165b4;
+  box-shadow: 0 0 30px #0587ff3b;
+  border-radius: 6px;
+}
+.modelInfo {
+  top: 86px;
+  color: #9ddaff;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.modelInfo b {
+  font-size: 19px;
+  color: white;
+}
+.modelInfo div {
+  padding: 6px 9px 6px 16px;
+  background: #081e49de;
+  border: 1px solid #388edc;
+  border-radius: 6px;
+}
+#zx-card .modelBtn {
+  background: #184c92;
+  border-color: #6dcfff;
+}
+@media (max-width: 980px) {
+  .model .hudZoom {
+    right: 14px;
+    top: 127px;
+    bottom: auto;
+  }
+  .modelInfo {
+    top: 72px;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .modelTools {
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    gap: 3px;
+  }
+  #zx-card .modelTools button {
+    font-size: 13px;
+    padding: 10px 9px;
+  }
+  #zx-card .hudMode button {
+    padding: 8px 7px;
+  }
+}
+@media (max-width: 370px) {
+  #zx-card .modelTools button,
+  #zx-card .hudMode button {
+    font-size: 12px;
+    padding: 7px 5px;
+  }
+}
