@@ -13,6 +13,11 @@ exports/
 
 # 日志与临时文件
 *.log
+data/zhuanxin-demo.db*
+data/uploads/
+data/test-uploads/
+project.private.config.json
+miniprogram/miniprogram_npm/
 npm-debug.log*
 .DS_Store
 Thumbs.db

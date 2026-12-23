@@ -1,0 +1,8 @@
+<view class="wrap" wx:if="{{m}}"><view class="notice">模拟店铺 · 价格与距离仅供演示</view>
+<view class="card"><image class="wide" mode="aspectFill" src="{{m.front}}" data-urls="{{[m.cover]}}" bindtap="preview"/>
+<view class="title">{{m.name}}</view>{{m.areaCode}} · {{m.category}} · {{m.open?'营业中':'休息'}}
+<view class="small">{{m.openTime}} 至 {{m.closeTime}}</view><view>{{m.desc}}</view>
+<image wx:if="{{m.inside}}" class="wide" src="{{m.room}}" data-urls="{{[m.inside]}}" bindtap="preview"/>
+<view class="row"><picker range="{{nodes}}" range-key="name" bindchange="choose" class="grow">起点　{{position}} ▾</picker><text bindtap="scan">扫码定位</text></view>
+<view class="row"><button class="light" bindtap="save">{{saved?'取消收藏':'收藏'}}</button><button class="grow" bindtap="map" data-kind="merchant" data-id="{{m.id}}" data-plan="1">{{distance===null?'暂不可达':'导航 · '+distance+' 米'}}</button></view></view>
+<view class="card row" wx:for="{{m.products}}" wx:key="id"><image src="{{item.pic}}" data-urls="{{item.photos}}" bindtap="preview" mode="aspectFill"/><view class="grow">{{item.productName}} {{item.soldOut?'今日售罄':''}}<view class="price">¥{{item.price}} / {{item.unit}}</view></view></view></view>

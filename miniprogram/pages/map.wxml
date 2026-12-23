@@ -1,0 +1,7 @@
+<web-view wx:if="{{src}}" src="{{src}}" binderror="failed"></web-view>
+<view class="wrap" wx:else>
+<view class="notice">模拟路网 · 方位按示意图标注，不能用于现场导航</view>
+<view class="hero" wx:if="{{name}}"><view class="small">从 {{start}} 出发</view><view class="title">前往 {{name}}</view><view wx:if="{{distance}}">步行 {{distance}} 米</view></view>
+<view class="card" wx:if="{{steps.length}}"><view class="row" wx:for="{{steps}}" wx:key="index"><text class="pill active">{{index+1}}</text>向{{item.direction}}走 {{item.distance}} 米</view></view>
+<view class="notice">{{error}} {{mapError}}</view>
+<button wx:if="{{!error}}" bindtap="open">打开三维地图</button></view>

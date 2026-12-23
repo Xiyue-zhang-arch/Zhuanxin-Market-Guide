@@ -1,0 +1,19 @@
+<view class="wrap">
+<view class="notice">模拟市场 · 摊位、价格和路线未经现场核实</view>
+<view class="hero"><view class="small">昆明　 /　 篆新农贸市场</view><view class="title">今天想逛点什么？</view>
+<view class="row"><button class="hot grow" bindtap="map">三维逛市场</button><button class="light" bindtap="merchant">商家入口</button></view>
+<view class="row"><picker class="grow" range="{{nodes}}" range-key="name" bindchange="choose">从 {{position}} 出发 ▾</picker><text bindtap="scan">扫码定位</text></view></view>
+<t-search value="{{q}}" placeholder="搜鲜花饼、店铺或品类" bind:change="search" bind:clear="search" bind:submit="search"/>
+<view class="tabs"><text wx:for="{{modes}}" wx:key="*this" class="pill {{item===mode?'active':''}}" bindtap="tab" data-mode="{{item}}">{{item}}</text></view>
+<block wx:if="{{mode==='公共设施'}}">
+<view class="card row" wx:for="{{facilities}}" wx:key="id"><view class="grow">{{item.name}}<view class="small">{{item.distance===null?'暂不可达':item.distance+' 米'}}</view></view><button data-id="{{item.id}}" data-kind="facility" data-plan="1" bindtap="map">导航</button></view>
+<view wx:if="{{!facilities.length}}">未找到设施</view></block>
+<block wx:else>
+<view class="tabs"><text wx:for="{{categories}}" wx:key="*this" class="pill {{category===item?'active':''}}" data-v="{{item}}" bindtap="category">{{item}}</text></view>
+<view class="small">{{shops.length}} 家店铺 · 按可通行路线排序</view>
+<view wx:if="{{!shops.length}}" class="card">{{mode==='店内实景'?'暂未上传店内照片，全景漫游待采集。':'暂无符合条件的店铺'}}</view>
+<view class="card" wx:for="{{shops}}" wx:key="id">
+<view class="row" bindtap="detail" data-id="{{item.id}}"><image mode="aspectFill" lazy-load src="{{item.front}}"/><view class="grow"><view style="font-weight:bold">{{item.name}}　›</view><view class="small">{{item.areaCode}} · {{item.open?'营业中':'休息'}} · {{item.distance===null?'暂不可达':item.distance+' 米'}}</view></view></view>
+<image wx:if="{{mode==='店内实景'}}" class="wide" mode="aspectFill" src="{{item.room}}" data-urls="{{[item.inside]}}" bindtap="preview"/>
+<view class="row line" wx:for="{{item.products}}" wx:for-item="p" wx:key="id" wx:if="{{index===0||q||category}}"><image lazy-load src="{{p.pic}}" mode="aspectFill" data-urls="{{p.photos}}" bindtap="preview"/><view class="grow">{{p.productName}} {{p.soldOut?'· 已售罄':''}}<view class="price">¥{{p.price}} / {{p.unit}}</view></view></view>
+<view class="row"><button class="light grow" data-id="{{item.id}}" data-kind="merchant" bindtap="map">地图定位</button><button class="grow" data-id="{{item.id}}" data-kind="merchant" data-plan="1" bindtap="map">到这里</button></view></view></block></view>

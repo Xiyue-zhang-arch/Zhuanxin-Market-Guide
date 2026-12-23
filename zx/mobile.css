@@ -1,0 +1,165 @@
+.tour .topbar,
+.tour .app-main > :first-child,
+.tour .app-main > :last-child {
+  display: none !important;
+}
+.tour .app-shell {
+  display: flex !important;
+  flex-direction: column;
+  min-width: 0 !important;
+  height: 100dvh;
+}
+.tour .app-main {
+  display: flex !important;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.tour .app-main > :nth-child(2) {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+}
+.tour .bottom-host {
+  overflow: auto;
+}
+.tour:before {
+  content: "篆新市场   /   模拟导览 · 请勿用于现场寻路";
+  display: block;
+  background: #155844;
+  color: #fff;
+  padding: 7px;
+  text-align: center;
+}
+.tour #app {
+  height: calc(100dvh - 34px);
+}
+.tour .app-shell {
+  height: 100% !important;
+}
+.tour .stage-toolbar > *:not(.seg-group),
+.tour .ai-wrap,
+.tour .bb-right,
+.tour .bb-left > :nth-child(n + 4),
+.tour .legend,
+.tour .view-hint,
+.tour .fps-tag,
+.tour:before {
+  display: none !important;
+}
+.tour .stage-toolbar,
+.tour .bottombar {
+  display: flex !important;
+  justify-content: center;
+  background: #154d40 !important;
+  min-height: 52px;
+  padding: 8px !important;
+}
+.tour .bb-left {
+  display: flex;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.tour .bb-left button {
+  white-space: nowrap;
+}
+.tour .bb-progress {
+  display: none;
+}
+.tour #app {
+  height: calc(100dvh - 34px) !important;
+  margin-top: 34px;
+  min-width: 0;
+}
+.tour .stage-toolbar .seg {
+  padding: 0 12px !important;
+}
+.demo-note {
+  background: #fff4d9;
+  color: #754320;
+  font-size: 14px;
+  text-align: center;
+  line-height: 34px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 999;
+}
+.place {
+  position: fixed;
+  bottom: 84px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  border-radius: 18px;
+  background: #fffdf4;
+  color: #174739;
+  gap: 8px;
+  padding: 12px;
+  z-index: 101;
+  font: 13px/1.5 sans-serif;
+  box-shadow: 0 6px 18px #20352633;
+}
+.place img {
+  width: 19%;
+  border-radius: 10px;
+}
+.goods {
+  white-space: nowrap;
+  overflow: auto;
+  color: #9c4a21;
+}
+#ops-market {
+  position: fixed;
+  right: 22px;
+  bottom: 18px;
+  z-index: 9999;
+}
+#ops-market section {
+  position: absolute;
+  bottom: 54px;
+  right: 0;
+  width: min(760px, 90vw);
+  max-height: 77vh;
+  overflow: auto;
+  padding: 24px;
+  border-radius: 18px;
+  background: #13392e;
+  color: white;
+  box-shadow: 0 0 0 100vmax #0006;
+}
+#ops-market button,
+.place button,
+#ops-market select,
+#ops-market input {
+  background: #e9f3e7;
+  color: #164637;
+  border: none;
+  border-radius: 9px;
+  padding: 10px;
+  cursor: pointer;
+  margin: 2px;
+}
+#ops-market h3 {
+  margin: 20px 0 10px;
+}
+#ops-market p {
+  line-height: 2;
+}
+.tour .bottom-host {
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 92;
+  height: 66px !important;
+  background: #154d40;
+}
+.tour .bottombar {
+  height: 62px !important;
+}
+.tour .stage {
+  margin-bottom: 65px;
+}

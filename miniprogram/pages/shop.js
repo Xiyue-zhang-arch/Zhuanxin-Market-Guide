@@ -1,0 +1,43 @@
+const {
+  api,
+  photo,
+  preview,
+  map,
+  origin,
+  choose,
+  scan,
+} = require("../utils/api");
+Page({
+  onLoad({ id }) {
+    this.id = +id;
+  },
+  async onShow() {
+    const id = this.id;
+    const [m, r] = await Promise.all([
+      api("shop/" + id),
+      api("catalog?from=" + encodeURIComponent(origin())),
+    ]);
+    this.setData({
+      m: photo(m),
+      saved: (wx.getStorageSync("favorites") || []).includes(id),
+      nodes: r.nodes,
+      position: r.nodes.find((n) => n.code === r.from).name,
+      distance: r.shops.find((x) => x.id === id).distance,
+    });
+  },
+  save() {
+    const ids = wx.getStorageSync("favorites") || [];
+    wx.setStorageSync(
+      "favorites",
+      this.data.saved ? ids.filter((i) => i !== this.id) : ids.concat(this.id),
+    );
+    this.setData({ saved: !this.data.saved });
+  },
+  async scan() {
+    await scan();
+    await this.onShow();
+  },
+  choose,
+  preview,
+  map,
+});

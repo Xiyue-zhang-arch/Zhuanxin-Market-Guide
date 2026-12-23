@@ -35,7 +35,7 @@ router.get('/bootstrap', requireAuth, (req, res) => {
     floors: cache.floors,
     categories: cache.categories,
     merchants: cache.merchants,
-    products: db.prepare('SELECT * FROM products ORDER BY id').all().map(rowToProduct),
+    products: db.prepare('SELECT * FROM products ORDER BY id').all().map(rowToProduct).filter(p=>req.user.role==="admin"||!p.hidden),
     facilities: cache.facilities,
     nodes: cache.nodes,
     realtime: rt,
@@ -72,7 +72,7 @@ router.get('/merchants/:id', requireAuth, (req, res) => {
   const id = Number(req.params.id);
   const m = cache.merchantById.get(id);
   if (!m) return res.status(404).json({ ok: false, error: '商户不存在' });
-  const products = db.prepare('SELECT * FROM products WHERE merchant_id = ?').all(id).map(rowToProduct);
+  const products = db.prepare('SELECT * FROM products WHERE merchant_id = ?').all(id).map(rowToProduct).filter(p=>req.user.role==="admin"||!p.hidden);
   res.json({ ok: true, data: Object.assign({}, m, { products }) });
 });
 
@@ -187,7 +187,8 @@ router.delete('/merchants/:id', requireRole('admin'), (req, res) => {
 });
 
 /* ---------------------------------------------------- 产品 */
-router.post('/products', requireRole('admin'), (req, res) => {
+router.post('/products', requireRole('admin'), createProduct);
+function createProduct(req,res)  {
   const p = req.body || {};
   if (!p.productName) return res.status(400).json({ ok: false, error: '产品名称不能为空' });
   p.id = Number(p.id) || db.prepare('SELECT COALESCE(MAX(id), 0) + 1 AS id FROM products').get().id;
@@ -200,9 +201,9 @@ router.post('/products', requireRole('admin'), (req, res) => {
   );
   audit(req.user, '新增产品', p.productName, String(p.id), req.ip);
   res.status(201).json({ ok: true, data: p });
-});
-
-router.put('/products/:id', requireRole('admin'), (req, res) => {
+}
+router.put('/products/:id', requireRole('admin'), updateProduct);
+function updateProduct(req,res)  {
   const id = Number(req.params.id);
   const p = Object.assign({}, req.body, { id });
   db.prepare(`UPDATE products SET merchant_id=?, product_name=?, price=?, original_price=?,
@@ -213,8 +214,7 @@ router.put('/products/:id', requireRole('admin'), (req, res) => {
   );
   audit(req.user, '修改产品', p.productName, String(id), req.ip);
   res.json({ ok: true, data: p });
-});
-
+}
 router.delete('/products/:id', requireRole('admin'), (req, res) => {
   db.prepare('DELETE FROM products WHERE id = ?').run(Number(req.params.id));
   audit(req.user, '删除产品', '', req.params.id, req.ip);
@@ -446,3 +446,5 @@ router.delete('/nodes/:code', requireRole('admin'), (req, res) => {
 });
 
 module.exports = router;
+module.exports.createProduct=createProduct;
+module.exports.updateProduct=updateProduct;

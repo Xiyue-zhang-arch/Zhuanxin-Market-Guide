@@ -1,0 +1,15 @@
+{
+  "pages": [
+    "pages/home",
+    "pages/shop",
+    "pages/merchant",
+    "pages/map"
+  ],
+  "window": {
+    "navigationBarTitleText": "篆新 · 市场导览",
+    "navigationBarBackgroundColor": "#145845",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f8f6ed"
+  },
+  "lazyCodeLoading": "requiredComponents"
+}

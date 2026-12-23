@@ -32,6 +32,12 @@ app.use(auth.writeLimiter);
 
 /* ------------------------------------------------------------------ 路由 */
 app.get('/api/health', (req, res) => res.json({ ok: true, ts: Date.now(), uptime: Math.round(process.uptime()) }));
+if(process.env.ZX_DEMO){
+ require('./routes/market')(app);
+ const html=require('./market-page')();
+ app.get(['/','/guide','/index.html'],(req,res)=>res.type('html').send(html));
+ app.use('/zx',express.static(path.join(ROOT,'zx')));
+}
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/simulation', require('./routes/simulation'));
@@ -124,9 +130,9 @@ const cleanupTimer = setInterval(() => {
 cleanupTimer.unref();
 auth.cleanup();
 
-server.listen(PORT, '0.0.0.0', () => {
+server.listen(PORT, process.env.ZX_DEMO ? '127.0.0.1' : '0.0.0.0', () => {
   const counts = db.prepare('SELECT (SELECT COUNT(*) FROM merchants) m, (SELECT COUNT(*) FROM products) p, (SELECT COUNT(*) FROM nodes) n').get();
-  console.log(`[gt-mall] http://0.0.0.0:${PORT}  node=${process.version}  sqlite=${db.prepare('SELECT sqlite_version() v').get().v}`);
+  console.log(`[gt-mall] http://${process.env.ZX_DEMO ? '127.0.0.1' : '0.0.0.0'}:${PORT}  node=${process.version}  sqlite=${db.prepare('SELECT sqlite_version() v').get().v}`);
   console.log(`[gt-mall] 商户 ${counts.m} / 产品 ${counts.p} / 节点 ${counts.n}，仿真周期 ${Math.max(5, Number(sim.params().intervalSec) || 30)}s`);
 });
 

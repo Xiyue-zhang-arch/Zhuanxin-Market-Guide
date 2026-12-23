@@ -1,0 +1,33 @@
+<view class="wrap">
+<view class="notice">模拟经营 · 请使用测试账号及虚构联系人</view>
+<view wx:if="{{!logged}}" class="card"><view class="title">商家登录</view>
+<input placeholder="账号（4 至 24 位英文或数字）" data-key="user" value="{{user}}" bindinput="input"/>
+<input password placeholder="密码（至少 8 位）" data-key="pass" value="{{pass}}" bindinput="input"/>
+<view class="row"><button class="grow" bindtap="login">登录</button><button class="light" data-register="yes" bindtap="login">注册并登录</button></view></view>
+<block wx:else>
+<view wx:if="{{!m}}" class="card"><view class="title">认领摊位</view>
+<view wx:if="{{claim}}">{{claim.status==='pending'?'申请已提交，等待审核':'未通过审核，可重新申请'}}</view>
+<picker range="{{shops}}" range-key="name" value="{{idx}}" data-key="idx" bindchange="input" class="control">{{shops[idx].name}} ▾</picker>
+<input placeholder="联系人和联系方式" data-key="contact" bindinput="input"/><button bindtap="apply">提交入驻申请</button></view>
+<view wx:elif="{{edit}}" class="card"><view class="title">{{edit.id?'编辑商品':'发布商品'}}</view>
+<input placeholder="商品名称" value="{{edit.productName}}" data-key="edit.productName" bindinput="input"/>
+<picker class="control" range="{{categories}}" bindchange="category">{{edit.category}} ▾</picker>
+售价（元）<input type="digit" value="{{edit.price}}" data-key="edit.price" bindinput="input"/>
+计价单位<input value="{{edit.unit}}" data-key="edit.unit" bindinput="input"/>
+<image wx:if="{{edit.imageUrl}}" src="{{base+edit.imageUrl}}" mode="aspectFill"/>
+<view class="row"><button class="light" data-key="edit.imageUrl" bindtap="upload">上传主图</button><button wx:if="{{!edit.images||6>edit.images.length}}" class="light" data-key="extra" bindtap="upload">添加附图 {{edit.images.length||0}}/6</button></view>
+<view class="row"><button bindtap="cancel" class="light">取消</button><button class="grow" bindtap="publish">保存商品</button></view></view>
+<block wx:else>
+<view class="hero"><view class="title">{{m.name}}</view>{{m.areaCode}} · 店铺浏览 {{m.views}} 次
+<view class="row"><button class="hot grow" bindtap="edit">新增商品</button></view></view>
+<view class="card">营业中　<switch checked="{{m.open}}" color="#155844" data-key="m.open" bindchange="input"/>
+<input value="{{m.name}}" data-key="m.name" bindinput="input"/>
+<textarea maxlength="400" value="{{m.desc}}" data-key="m.desc" bindinput="input"/>
+<view class="row"><picker mode="time" value="{{m.openTime}}" data-key="m.openTime" bindchange="input" class="control">开门 {{m.openTime}}</picker>
+<picker mode="time" value="{{m.closeTime}}" data-key="m.closeTime" bindchange="input" class="control">关门 {{m.closeTime}}</picker></view>
+<view class="row"><image wx:if="{{m.cover}}" src="{{base+m.cover}}" mode="aspectFill"/><button class="light" data-key="m.cover" bindtap="upload">更换门头</button></view>
+<view class="row"><image wx:if="{{m.inside}}" src="{{base+m.inside}}" mode="aspectFill"/><button class="light" data-key="m.inside" bindtap="upload">上传店内照片</button></view>
+<button bindtap="profile">保存店铺信息</button></view>
+<view class="card" wx:for="{{m.products}}" wx:key="id">{{item.productName}}　¥{{item.price}} / {{item.unit}}
+<view class="row"><button data-id="{{item.id}}" bindtap="edit">编辑</button><button class="light" data-id="{{item.id}}" data-key="hidden" bindtap="toggle">{{item.hidden?'上架':'下架'}}</button><button class="hot" data-id="{{item.id}}" data-key="soldOut" bindtap="toggle">{{item.soldOut?'恢复销售':'今日售罄'}}</button></view></view>
+</block><button class="light" bindtap="logout">退出账号</button></block></view>

@@ -6,7 +6,7 @@ const path = require('path');
 const Database = require('better-sqlite3');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
-const DB_FILE = path.join(DATA_DIR, 'gt-mall.db');
+const DB_FILE = process.env.ZX_DEMO==='test'?':memory:':path.join(DATA_DIR, process.env.ZX_DEMO ? 'zhuanxin-demo.db' : 'gt-mall.db');
 const SEED_FILE = path.join(DATA_DIR, 'seed.json');
 
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -210,7 +210,7 @@ function seedIfEmpty() {
   const count = db.prepare('SELECT COUNT(*) AS c FROM merchants').get().c;
   if (count > 0) return false;
 
-  const seed = JSON.parse(fs.readFileSync(SEED_FILE, 'utf8'));
+  const seed = process.env.ZX_DEMO ? require('./demo')() : JSON.parse(fs.readFileSync(SEED_FILE, 'utf8'));
   const now = Date.now();
 
   const insM = db.prepare(`INSERT INTO merchants
@@ -444,6 +444,7 @@ function productBadge(name, cat) {
 
 function rowToProduct(r) {
   const p = JSON.parse(r.data);
+  if (p.soldOutDay && p.soldOutDay !== new Date(Date.now()+28800000).toISOString().slice(0,10)) p.soldOut = false;
   if (p.imageUrl && String(p.imageUrl).indexOf('data:image/svg') === 0) {
     p.imageUrl = productBadge(p.productName, p.category);   // 占位图按深色重绘
   } else if (p.imageUrl) {
