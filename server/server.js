@@ -35,7 +35,9 @@ app.get('/api/health', (req, res) => res.json({ ok: true, ts: Date.now(), uptime
 if(process.env.ZX_DEMO){
  require('./routes/market')(app);
  const html=require('./market-page')();
- app.get(['/','/guide','/index.html'],(req,res)=>res.type('html').send(html));
+  const guide = require('./night-guide')(html);
+  app.get('/guide', (req, res) => res.type('html').send(guide));
+  app.get(['/', '/index.html'], (req, res) => res.type('html').send(html));
  app.use('/zx',express.static(path.join(ROOT,'zx')));
 }
 app.use('/api/auth', require('./routes/auth'));

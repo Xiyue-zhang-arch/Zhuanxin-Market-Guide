@@ -1,0 +1,670 @@
+.tour {
+  --side: clamp(228px, 20vw, 318px);
+  --blue: #65daff;
+  --line: #26549b;
+  --ink: #d9eeff;
+  background: radial-gradient(
+    ellipse at 50% 47%,
+    #103673 0,
+    #071b42 46%,
+    #040e28 88%
+  ) !important;
+  color: var(--ink);
+  overflow: hidden;
+}
+.tour:after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(#4e9cfc66 1px, transparent 1.5px) 0 0/69px 69px,
+    linear-gradient(#317ad216 1px, transparent 1px) 0 0/46px 46px,
+    linear-gradient(90deg, #317ad216 1px, transparent 1px) 0 0/46px 46px;
+  z-index: 0;
+}
+body.tour #app {
+  position: fixed !important;
+  inset: 84px calc(var(--side) + 16px) 54px !important;
+  height: auto !important;
+  width: auto !important;
+  margin: 0 !important;
+  z-index: 1;
+}
+body.tour
+  #app
+  :is(
+    .app-shell,
+    .app-main,
+    .stage,
+    .stage-body,
+    .viewport,
+    .canvas-wrap,
+    .plan2d,
+    .plan-svg,
+    .iso3d
+  ) {
+  min-height: 0 !important;
+  min-width: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+  border-radius: 0 !important;
+}
+body.tour #app .stage-toolbar,
+body.tour #app .bottom-host,
+body.tour .plan-tools,
+body.tour .legend {
+  display: none !important;
+}
+body.tour #app .plan-svg text {
+  fill: #e7f7ff !important;
+  font-weight: 600;
+}
+.tour .plan-svg rect.sel,
+.tour .plan-svg polygon.sel {
+  fill: #b26620 !important;
+  stroke: #ffce6a !important;
+}
+.tour .plan-svg polyline {
+  filter: drop-shadow(0 0 0.45px #32ffff);
+}
+#zx-card {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  pointer-events: none;
+  color: var(--ink);
+  font:
+    14px/1.5 "Microsoft YaHei",
+    sans-serif;
+  letter-spacing: 0.3px;
+}
+#zx-card * {
+  box-sizing: border-box;
+}
+#zx-card :is(button, input, select, aside, .shade) {
+  pointer-events: auto;
+}
+#zx-card :is(button, input, select) {
+  background: #0a2250;
+  color: #c5e5ff;
+  border: 1px solid #3268af;
+  border-radius: 3px;
+  padding: 8px 12px;
+  cursor: pointer;
+  margin: 0;
+  font: inherit;
+  white-space: nowrap;
+}
+#zx-card button:hover,
+#zx-card button.on,
+#zx-card button.primary {
+  background: linear-gradient(#164084, #1551ba 70%, #286ee5);
+  border-color: #69c9ff;
+  box-shadow: inset 0 0 13px #52bbff55;
+  color: white;
+}
+#zx-card small {
+  font-size: 12px;
+  color: #89acd9;
+  font-weight: 400;
+}
+#zx-card h1,
+#zx-card h2,
+#zx-card p {
+  margin: 0;
+}
+.hudTop {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 76px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 17px 2%;
+  color: #9ec4ed;
+}
+.hudTop svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  filter: drop-shadow(0 3px 10px #1271df66);
+}
+#zx-card h1 {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%) skew(-9deg);
+  font-size: clamp(23px, 2.3vw, 36px);
+  white-space: nowrap;
+  color: #efffff;
+  font-weight: 900;
+  text-shadow:
+    0 0 15px #3da7ff,
+    0 2px 1px #3169ba;
+}
+.hudTop i,
+.hudFoot i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #58f3db;
+  box-shadow: 0 0 10px #32c6ff;
+  border-radius: 50%;
+  margin-right: 9px;
+}
+.time b {
+  font: 16px monospace;
+  color: #c3edff;
+}
+.hudPanel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(126deg, #0d2a5cdd, #081b41ee);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 0 22px #1379ee14;
+  min-height: 0;
+}
+.hudPanel:before,
+.hudPanel:after {
+  content: "";
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+  border: solid #57c6ff;
+}
+.hudPanel:before {
+  border-width: 2px 0 0 2px;
+  top: -1px;
+  left: -1px;
+}
+.hudPanel:after {
+  border-width: 0 2px 2px 0;
+  right: -1px;
+  bottom: -1px;
+}
+#zx-card h2 {
+  padding: 10px 15px;
+  font-size: 16px;
+  letter-spacing: 2px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #3066b5;
+  background: linear-gradient(112deg, #153d83, #102b5c 70%, #1a4c9b);
+  color: #edfaff;
+}
+#zx-card h2:before {
+  content: "";
+  height: 16px;
+  width: 4px;
+  transform: skew(-17deg);
+  background: #64f3ff;
+  box-shadow: 6px 0 #337dce;
+}
+#zx-card h2 small {
+  margin-left: auto;
+  color: #8edfff;
+  font: 15px monospace;
+}
+.directory,
+.routeSide {
+  position: absolute;
+  top: 88px;
+  bottom: 64px;
+  width: var(--side);
+}
+.directory {
+  left: 16px;
+}
+.routeSide {
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+#zx-card .tabs,
+.hudMode,
+.actions {
+  display: flex;
+}
+#zx-card .tabs {
+  margin: 14px 12px 0;
+}
+#zx-card .tabs button,
+.actions .primary {
+  flex: 1;
+}
+#zx-card input {
+  margin: 10px 12px 6px;
+  min-width: 0;
+  cursor: text;
+  background: #051839;
+}
+#zx-card input::placeholder {
+  color: #7c9fcf;
+}
+.places,
+.list {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #295fa4 transparent;
+  padding: 0 12px 8px;
+}
+#zx-card .places button,
+#zx-card .list button,
+.list > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 4px;
+  border: 0;
+  border-bottom: 1px solid #26529880;
+  border-radius: 0;
+  text-align: left;
+  background: transparent;
+}
+#zx-card .places button.current {
+  background: linear-gradient(90deg, #175ab4aa, #15438644);
+  color: #fff;
+}
+.places b {
+  font: 15px monospace;
+  text-align: center;
+  min-width: 39px;
+  color: #78ddff;
+  border: 1px solid #3171ba;
+  background: #11356a;
+  padding: 5px 3px;
+}
+.places .current b {
+  color: #ffd479;
+  border-color: #da9b48;
+}
+.places small {
+  display: block;
+}
+.places em,
+.list b {
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 400;
+  color: var(--blue);
+}
+#zx-card .place {
+  position: relative;
+  inset: auto;
+  align-items: stretch;
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+  gap: 12px;
+  padding: 0 15px 16px;
+  z-index: auto;
+  flex-shrink: 0;
+}
+#zx-card .place h2 {
+  margin: 0 -15px;
+}
+.place label,
+.destination,
+.metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#zx-card select {
+  width: 76%;
+  padding: 6px;
+  background: #081d45;
+}
+.destination strong {
+  display: block;
+  font-size: 20px;
+  color: #fff;
+}
+#zx-card .destination button {
+  background: transparent;
+  border: 0;
+  font-size: 21px;
+}
+#zx-card .place p {
+  color: #86dada;
+  font-size: 13px;
+}
+.metrics {
+  background: #103268;
+  padding: 10px 14px;
+  border-left: 2px solid #47cbff;
+}
+.metrics small {
+  display: block;
+}
+.metrics b {
+  font: bold 25px/1.35 monospace;
+  color: #78eaff;
+}
+.track {
+  background: #214576;
+  height: 3px;
+}
+.track i {
+  display: block;
+  background: #56ffe3;
+  height: 100%;
+  box-shadow: 0 0 6px #00faff;
+}
+.actions {
+  gap: 8px;
+}
+.hudMode,
+.hudFoot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.hudMode {
+  top: 92px;
+  gap: 4px;
+}
+#zx-card .hudMode button {
+  padding: 8px 20px;
+  transform: skew(-8deg);
+}
+.hudZoom {
+  position: absolute;
+  right: calc(var(--side) + 32px);
+  bottom: 85px;
+  display: grid;
+  gap: 6px;
+}
+#zx-card .hudZoom button {
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  font: 21px sans-serif;
+  border-radius: 50%;
+  color: #96eaff;
+}
+.hudFoot {
+  display: flex;
+  gap: 32px;
+  justify-content: center;
+  align-items: center;
+  bottom: 0;
+  width: 100%;
+  height: 46px;
+  border-top: 1px solid #2e67b2;
+  background: linear-gradient(#112f63, #08183d);
+}
+.hudFoot span:first-child i {
+  background: #ff5769;
+}
+.hudFoot span:last-of-type i {
+  background: #ffb53c;
+}
+.hudFoot span:nth-child(2) i {
+  width: 23px;
+  height: 3px;
+  border-radius: 0;
+  vertical-align: middle;
+}
+.find,
+.dismiss {
+  display: none;
+}
+@media (min-width: 981px) and (max-height: 680px) {
+  .routeSide {
+    overflow: auto;
+  }
+  .stock {
+    min-height: 158px;
+  }
+}
+@media (max-width: 980px) {
+  body.tour #app {
+    inset: 101px 0 224px !important;
+  }
+  .hudTop {
+    height: 54px;
+    padding: 11px 10px;
+    font-size: 11px;
+  }
+  .hudTop svg {
+    width: 140%;
+    left: -20%;
+  }
+  #zx-card h1 {
+    font-size: clamp(17px, 4.5vw, 23px);
+    top: 7px;
+  }
+  .time b,
+  .city,
+  .directory,
+  .stock,
+  .routeSide h2,
+  .hudFoot small {
+    display: none !important;
+  }
+  .time {
+    margin-left: auto;
+    color: #9fc9ff;
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .hudMode {
+    top: 59px;
+    gap: 5px;
+  }
+  #zx-card .hudMode button {
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+  #zx-card .find,
+  .dismiss {
+    display: flex;
+    align-items: center;
+  }
+  #zx-card .dismiss {
+    margin-left: auto;
+    padding: 0 9px;
+    font-size: 20px;
+  }
+  .directory.expanded {
+    display: flex !important;
+    top: 12px;
+    bottom: 12px;
+    left: 10px;
+    z-index: 8;
+    width: min(335px, 90vw);
+    background: #091e45;
+  }
+  .shade {
+    position: absolute;
+    inset: 0;
+    background: #020b24b8;
+    z-index: 7;
+  }
+  .routeSide {
+    top: auto;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    right: 10px;
+    left: 10px;
+    width: auto;
+  }
+  #zx-card .place {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42%;
+    padding: 12px;
+    gap: 8px;
+  }
+  .destination {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .destination strong {
+    font-size: 17px;
+  }
+  #zx-card .destination button {
+    padding: 3px;
+  }
+  #zx-card .place p {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 12px;
+  }
+  .place label {
+    grid-row: 3;
+    grid-column: 1/-1;
+    font-size: 13px;
+    justify-content: flex-start;
+  }
+  #zx-card select {
+    flex: 1;
+    padding: 4px;
+  }
+  .metrics {
+    grid-column: 2;
+    grid-row: 1/3;
+    padding: 6px;
+    gap: 3px;
+    font-size: 11px;
+  }
+  .metrics b {
+    font-size: 19px;
+  }
+  #zx-card .metrics small {
+    font-size: 11px;
+  }
+  .actions,
+  .track {
+    grid-column: 1/-1;
+  }
+  #zx-card .actions button {
+    padding: 7px 12px;
+  }
+  .hudFoot {
+    bottom: 222px;
+    font-size: 11px;
+    gap: 18px;
+    background: none;
+    height: 20px;
+    border: 0;
+  }
+  .hudZoom {
+    bottom: 254px;
+    right: 9px;
+  }
+  #zx-card .hudZoom button {
+    width: 31px;
+    height: 31px;
+    font-size: 17px;
+  }
+}
+@media (max-width: 980px) and (max-height: 620px) {
+  .hudFoot,
+  .place p,
+  .place label {
+    display: none !important;
+  }
+  body.tour #app {
+    inset: 90px 0 120px !important;
+  }
+  .hudZoom {
+    bottom: 130px;
+  }
+  #zx-card .place {
+    gap: 3px;
+    padding: 6px;
+  }
+  .metrics {
+    grid-row: 1;
+  }
+  .hudMode {
+    top: 48px;
+  }
+}
+
+body.tour #app .layer-panel {
+  background: #081f49f5 !important;
+  top: 60px;
+  right: 9px;
+  border: 1px solid #3268af;
+  border-radius: 3px;
+  z-index: 6;
+}
+body.tour #app .layer-panel label {
+  color: #b5dbff !important;
+}
+@media (max-width: 980px) {
+  body.tour #app .layer-panel {
+    top: 8px;
+    left: 10px;
+    right: auto;
+  }
+}
+@media (max-height: 620px) {
+  body.tour #app .layer-panel {
+    display: none;
+  }
+}
+
+body.tour:after {
+  background-color: #061530;
+  background-image:
+    radial-gradient(#4e9cfc66 1px, transparent 1.5px),
+    linear-gradient(#317ad216 1px, transparent 1px),
+    linear-gradient(90deg, #317ad216 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 48%, #154689, #091e48 52%, #040f29);
+  background-size:
+    69px 69px,
+    46px 46px,
+    46px 46px,
+    100% 100%;
+}
+body.tour #app {
+  min-height: 0 !important;
+  min-width: 0 !important;
+}
+body.tour #app .canvas-wrap canvas {
+  background: transparent !important;
+}
+body.tour #app .app-main > .stage {
+  height: 100% !important;
+  flex: 1 1 0 !important;
+}
+body.tour #app .app-main {
+  flex-direction: row !important;
+}
+.tour .hudZoom {
+  bottom: 68px;
+}
+@media (max-width: 980px) {
+  .tour .hudZoom {
+    bottom: auto;
+    top: 110px;
+    display: flex;
+  }
+  .hudFoot {
+    bottom: 225px;
+  }
+}
+@media (max-width: 980px) and (max-height: 620px) {
+  .tour .hudZoom {
+    top: 90px;
+  }
+}
+#zx-card .place select.lg-native{display:block!important;appearance:auto!important}
+#zx-card .place .lg-select{display:none!important}

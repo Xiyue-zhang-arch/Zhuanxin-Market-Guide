@@ -3,29 +3,171 @@ document.body.appendChild(card);
 Vue.createApp(
   {
     props: ["store"],
+    data() {
+      return {
+        query: "",
+        drawer: false,
+        fac: false,
+        clock: "",
+        timer: null,
+        locations: [],
+        start: "",
+      };
+    },
     computed: {
+      st() {
+        return this.store.state;
+      },
       m() {
         return this.store.selectedMerchant() || this.store.selectedFacility();
       },
       goods() {
-        return this.m
-          ? this.store.data.products.filter((p) => p.merchantId === this.m.id)
-          : [];
+        return this.store.data.products.filter(
+          (p) => p.merchantId === this.m?.id,
+        );
       },
+      shops() {
+        return this.store.data.merchants;
+      },
+      facilities() {
+        return this.store.data.facilities;
+      },
+      items() {
+        const k = this.query.trim().toLowerCase();
+        return (this.fac ? this.facilities : this.shops).filter((m) =>
+          [
+            m.name,
+            m.category,
+            m.areaCode,
+            ...(this.fac
+              ? []
+              : this.store.data.products
+                  .filter((p) => p.merchantId === m.id)
+                  .map((p) => p.productName)),
+          ]
+            .join(" ")
+            .toLowerCase()
+            .includes(k),
+        );
+      },
+      active() {
+        return this.st.route && this.st.routeTargetId === this.m?.id;
+      },
+      nav() {
+        return this.st.nav;
+      },
+      prog() {
+        return Math.round(100 * this.nav.progress) || 0;
+      },
+    },
+    mounted() {
+      const tick = () =>
+        (this.clock = new Date().toLocaleTimeString("zh-CN", {
+          hour12: false,
+        }));
+      tick();
+      this.timer = setInterval(tick, 1000);
+      this.locations = this.store.data.nodes.map((n) => ({
+        ...n,
+        name:
+          this.shops.find((m) => "shop_" + m.id === n.code)?.name ||
+          this.facilities.find((f) => f.nodeCode === n.code)?.name ||
+          n.code,
+      }));
+      this.start = this.st.userPos?.nodeCode;
+    },
+    beforeUnmount() {
+      clearInterval(this.timer);
     },
     methods: {
+      pick(m) {
+        if (this.st.routeTargetId !== m.id) this.store.clearRoute();
+        this.store.select({
+          kind: this.fac ? "facility" : "merchant",
+          id: m.id,
+        });
+        this.drawer = false;
+      },
+      locate() {
+        const n = this.locations.find((l) => l.code === this.start);
+        if (!n) return;
+        const resume = this.active;
+        this.store.clearRoute();
+        this.store.locateAt(n.floorNo, n.x, n.z, "manual");
+        this.st.userPos.nodeCode = n.code;
+        if (resume) this.go();
+      },
       go() {
-        const st = this.store.state;
-        if (this.store.navigateTo(st.selectedKind, st.selectedId))
+        if (!this.m) return;
+        if (this.active && this.nav.playing) {
+          if (this.nav.paused) this.store.resumeRoute();
+          else this.store.pauseRoute();
+          return;
+        }
+        if (this.store.navigateTo(this.st.selectedKind, this.st.selectedId))
           this.store.playRoute();
       },
+      clear() {
+        this.store.clearRoute();
+        this.store.clearSelection();
+      },
+      zoom(f) {
+        if (this.st.viewMode === "2d")
+          document
+            .querySelectorAll(".plan-tools button")
+            [f === 1 ? 2 : f < 1 ? 0 : 1]?.click();
+        else if (f === 1) this.store.runtime.scene?.resetCamera();
+        else this.store.runtime.scene?.zoomBy(f);
+      },
+      tab(v) {
+        this.fac = v;
+        this.query = "";
+      },
     },
-    template: `<div id="zx-card"><div class="demo-note">篆新市场 · 模拟导览　仅供演示</div>
-<div class="place" v-if="m"><img v-if="m.cover" :src="m.cover"><div style="flex:1;min-width:0"><strong>{{m.name}}　{{m.areaCode}}</strong>
-<div v-if="m.cover">{{m.open?'营业中':'休息'}} · {{m.openTime}} 至 {{m.closeTime}}</div>
-<div class="goods"><span v-for="p in goods">{{p.productName}} ¥{{p.price}}/{{p.unit}} {{p.soldOut?'售罄':''}}　</span></div>
-<div>{{store.state.routeError || (store.state.route ? '路线全长 '+store.state.route.distance+' 米' : '')}}</div></div>
-<button @click="go">导航</button><button @click="store.clearSelection()">×</button></div></div>`,
+    template: `<div id="zx-card">
+<header class="hudTop">
+<svg viewBox="0 0 1440 76" preserveAspectRatio="none"><defs>
+<linearGradient id="titleGlass" x2="0" y2="1"><stop stop-color="#0a204e"/><stop offset=".75" stop-color="#1747a1"/><stop offset="1" stop-color="#317bea"/></linearGradient>
+</defs><path d="M0 2 L408 18 L457 61 L982 61 L1032 18 L1440 2 V0 H0Z" fill="url(#titleGlass)" stroke="#498bdf"/>
+<path d="M0 48H412L445 72H995L1028 48H1440" stroke="#3268b3" fill="none"/>
+<path d="M563 61H877" stroke="#8cf4ff" stroke-width="3"/>
+</svg>
+<span class="city"><i></i>昆明　/　篆新农贸市场</span>
+<h1>篆 新 智 慧 导 览</h1><span class="time">模拟数据　<b>{{clock}}</b></span>
+</header>
+<div class="hudMode">
+<button class="find" @click="drawer=!drawer" aria-label="查找店铺与设施"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
+<button v-for="v in ['3d','2d','iso']" :key="v" :class="{on:st.viewMode===v}" @click="st.viewMode=v">{{v==='3d'?'三维视图':v==='2d'?'二维平面图':'等距三维'}}</button>
+</div>
+<div v-if="drawer" class="shade" @click="drawer=false"></div>
+<aside class="hudPanel directory" :class="{expanded:drawer}">
+<h2>市场索引 <button class="dismiss" @click="drawer=false">×</button><small>1F</small></h2>
+<div class="tabs"><button :class="{on:!fac}" @click="tab(false)">商户 {{shops.length}}</button><button :class="{on:fac}" @click="tab(true)">设施 {{facilities.length}}</button></div>
+<input v-model="query" type="search" :placeholder="fac?'搜索公共设施':'搜索店铺、商品或摊位号'"/>
+<div class="places"><button v-for="item in items" :key="item.id" :class="{current:m?.id===item.id}" @click="pick(item)">
+<b>{{item.areaCode||'1F'}}</b><span>{{item.name}}<small>{{item.category||'公共设施'}}</small></span><em>›</em></button>
+<p v-if="!items.length">没有匹配结果</p></div></aside>
+<div class="hudZoom" v-if="st.viewMode!=='iso'"><button @click="zoom(.8)" aria-label="放大">＋</button><button @click="zoom(1)" aria-label="复位">◎</button><button @click="zoom(1.25)" aria-label="缩小">−</button></div>
+<aside class="routeSide">
+<section class="hudPanel place">
+<h2>路线导航 <small>1F</small></h2>
+<label>起点<select v-model="start" @change="locate"><option v-for="n in locations" :key="n.code" :value="n.code">{{n.name}}</option></select></label>
+<div class="destination"><div><small>{{m?.areaCode||'目的地'}}　{{m?.category||''}}</small>
+<strong>{{m?.name||'请选择目的地'}}</strong></div>
+<button v-if="m" @click="clear" aria-label="清除目的地">×</button></div>
+<p v-if="m?.category">{{m.open?'营业中':'休息中'}}　{{m.openTime}} – {{m.closeTime}}</p>
+<div v-if="active" class="metrics"><div><small>步行距离</small><b>{{st.route.distance}}</b> 米</div><div><small>预计用时</small><b>{{Math.ceil(st.route.distance/1.2)}}</b> 秒</div></div>
+<p v-else-if="st.routeError&&m">{{st.routeError}}</p>
+<div v-if="active" class="track"><i :style="{width:prog+'%'}"></i></div>
+<div class="actions"><button class="primary" @click="m?go():drawer=true">{{!m?'查找目的地':!active?'开始导航':nav.arrived?'重新演示':nav.playing?(nav.paused?'继续演示':'暂停演示'):'播放路线'}}</button>
+<button v-if="active" @click="store.clearRoute()">停止</button></div>
+</section>
+<section class="hudPanel stock"><h2>{{goods.length?'主营商品':'公共设施'}} <small>{{goods.length||facilities.length}}</small></h2>
+<div v-if="goods.length" class="list"><div v-for="p in goods"><span>{{p.productName}}</span><b>{{p.soldOut?'已售罄':'¥'+p.price+' / '+p.unit}}</b></div></div>
+<div v-else class="list"><button v-for="f in facilities" @click="tab(true);pick(f)">{{f.name}} <b>›</b></button></div></section>
+</aside>
+<footer class="hudFoot"><span><i></i>当前位置</span><span><i></i>导航路线</span><span><i></i>目的地</span><small>模拟布局 · 请勿用于现场寻路</small></footer>
+</div>`,
   },
   { store: window.__mallStore },
 ).mount(card);

@@ -172,7 +172,18 @@ async function browser() {
       "3d",
     );
     assert.deepEqual(await route(), before);
-    console.log("map switch OK");
+    await p.locator(".hudZoom button").first().click();
+    await p.locator(".find").click();
+    await p.locator(".directory input").fill("鲜花饼");
+    assert.equal(await p.locator(".places button").count(), 4);
+    await p.locator(".places button").last().click();
+    await p.locator(".actions .primary").click();
+    assert.equal((await route()).at(-1), "shop_1018");
+    await p.locator(".place select").selectOption("entrance_1_7001");
+    assert.equal((await route())[0], "entrance_1_7001");
+    await p.locator(".actions .primary").click();
+    assert(await p.evaluate(() => window.__mallStore.state.nav.paused));
+    console.log("map switch, search, route, origin and pause OK");
     await p.goto(base + "/");
     await p.evaluate(() => MallUI.Auth.login("admin", "Admin@2026", false));
     await p
