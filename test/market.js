@@ -146,7 +146,7 @@ async function browser() {
       ]),
     );
     assert.equal(await p.locator("#zx-card .place strong").count(), 1);
-    await p.screenshot({ path: "test/mobile.png" });
+    await p.screenshot({ path: "test/latest-mobile.png" });
     const route = () => p.evaluate(() => window.__mallStore.state.route.path);
     assert.equal(
       await p.evaluate(() => window.__mallStore.state.viewMode),

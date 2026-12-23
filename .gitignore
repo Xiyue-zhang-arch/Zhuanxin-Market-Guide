@@ -26,3 +26,5 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+test/latest-mobile.png
