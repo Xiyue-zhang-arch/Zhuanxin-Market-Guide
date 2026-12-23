@@ -9,7 +9,7 @@ module.exports = async function (base) {
     showToast: () => {},
     pageScrollTo: () => {},
     request: async (o) => {
-      const r = await fetch(o.url.replace("http://127.0.0.1:3000", base), {
+      const r = await fetch(o.url.replace("http://127.0.0.1:38620", base), {
         method: o.method,
         headers: { ...o.header, "Content-Type": "application/json" },
         body: JSON.stringify(o.data),

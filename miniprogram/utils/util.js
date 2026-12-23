@@ -66,7 +66,7 @@ const clearAuth = () => {
 }
 
 // 后端地址：根据小程序运行环境自动区分（开发版走本机，体验/正式版改 PROD_API_BASE 为正式 HTTPS 域名）
-const DEV_API_BASE = 'http://127.0.0.1:3000'
+const DEV_API_BASE = 'http://127.0.0.1:38620'
 const PROD_API_BASE = 'https://api.example.com'
 
 const resolveApiBase = () => {
