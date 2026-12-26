@@ -28,3 +28,19 @@ Thumbs.db
 *.swp
 
 test/latest-mobile.png
+
+# Local development previews and test outputs
+/phone-qr.png
+/deploy/test-*/
+/test/field-*/
+/miniprogram/utils/lan.js.local
+
+# WeChat development codes, generated captures and staging archives
+/*-qr.png
+/test/native-night.png
+/test/scene-preview.png
+/deploy/*.tar.gz
+/zx/preview/*.mp4
+/.env
+/.env.*
+/*.pem

@@ -1,21 +1,32 @@
 const u = require("./util");
 const warn = (title) => wx.showToast({ title, icon: "none" });
 function api(path, data) {
+  if (u.API_BASE === require('./lan') && (data || !/^(catalog|plan|shop\/\d+|qr)(\?|$)/.test(path)))
+    return Promise.reject(Error('局域网预览仅开放游客查询'))
+  if (u.offline) return Promise.resolve().then(()=>require("./demo").read(path));
   return new Promise((resolve, reject) =>
     wx.request({
       url:
         u.API_BASE +
         "/api/" +
         (path.startsWith("auth/") ? path : "market/" + path),
+      ...(u.API_BASE === require("./lan") ? {timeout:8000,enableHttp2:false,enableQuic:false,enableCache:false} : {}),
       method: data ? "POST" : "GET",
       data,
-      header: u.getAuthHeader(),
+      header: u.API_BASE === require("./lan") ? {'X-Guide-Client':'wx-preview-v2'} : u.getAuthHeader(),
       success: (r) => {
-        if (r.statusCode < 300) return resolve(r.data);
+        if (r.statusCode >= 200 && r.statusCode < 300) {
+          if (path.startsWith('catalog') && !['shops','nodes','facilities','categories'].every(k=>Array.isArray(r.data?.[k])))
+            return reject(Error('目录响应格式异常'))
+          return resolve(r.data)
+        }
         if (r.statusCode === 401) u.clearAuth();
-        reject(Error(r.data.error || "请求失败"));
+        reject(Error("HTTP "+r.statusCode+" "+(r.data?.error || "请求失败")));
       },
-      fail: () => reject(Error("无法连接市场服务")),
+      fail: err => {
+        const code=err?.errno ?? err?.errCode
+        reject(Error((err?.errMsg || "无法连接市场服务")+(code!=null?' ('+code+')':'')))
+      },
     }),
   ).catch((e) => {
     warn(e.message);
@@ -26,7 +37,7 @@ function preview(e) {
   const urls = e.currentTarget.dataset.urls.map(u.toImageUrl);
   wx.previewImage({ urls, current: urls[0] });
 }
-const art = u.API_BASE + "/zx/produce/";
+const art = u.art;
 function productPic(p) {
   if (!p.imageUrl?.startsWith("/sample/")) return u.toImageUrl(p.imageUrl);
   const key = {
@@ -55,16 +66,21 @@ function photo(m) {
 function origin() {
   return wx.getStorageSync("origin") || "entrance_1_7000";
 }
+function navigate(url) {
+  wx.navigateTo({url,fail:err=>wx.showModal({
+    title:'页面打开失败',content:err.errMsg||'请返回首页后重试',showCancel:false
+  })})
+}
 function map(e) {
   const { id, kind, plan } = e.currentTarget.dataset;
-  wx.navigateTo({
-    url:
+  navigate(
       "/pages/map?from=" +
       encodeURIComponent(origin()) +
       (id ? "&id=" + id + "&kind=" + kind + "&plan=" + (plan || 0) : ""),
-  });
+  );
 }
 async function scan() {
+  if (u.offline) return warn("离线预览请手选起点");
   const result = await new Promise((resolve, reject) =>
     wx.scanCode({ success: (r) => resolve(r.result), fail: reject }),
   );
@@ -73,9 +89,10 @@ async function scan() {
 }
 function choose(e) {
   wx.setStorageSync("origin", this.data.nodes[e.detail.value].code);
-  this.onShow();
+  return this.onShow();
 }
 module.exports = {
+  navigate,
   productPic,
   api,
   warn,

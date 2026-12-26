@@ -3,7 +3,8 @@ const u = require("../utils/util"),
   cents = require("../utils/price");
 Page({
   data: {
-    art: require("../utils/util").API_BASE + "/zx/produce/",
+    art: require("../utils/util").art,
+    offline: u.offline || u.API_BASE===require("../utils/lan"),
     base: u.API_BASE,
     user: "",
     pass: "",
@@ -12,9 +13,10 @@ Page({
     edit: null,
     idx: 0,
     logged: false,
+    settings: false,
   },
   async onShow() {
-    const logged = !!u.getAuthToken();
+    const logged = !this.data.offline && !!u.getAuthToken();
     this.setData({ logged });
     if (!logged) return;
     try {
@@ -25,6 +27,10 @@ Page({
         m: shop
           ? {
               ...shop,
+              products: shop.products.map((p) => ({
+                ...p,
+                thumb: require("../utils/api").productPic(p),
+              })),
               displayCover: shop.cover?.startsWith("/sample/")
                 ? this.data.art + "13.png"
                 : u.toImageUrl(shop.cover),
@@ -39,6 +45,12 @@ Page({
     } catch (e) {
       if (!u.getAuthToken()) this.logout();
     }
+  },
+  showProducts() {
+    this.setData({ settings: false });
+  },
+  showSettings() {
+    this.setData({ settings: true });
   },
   input(e) {
     this.setData({ [e.currentTarget.dataset.key]: e.detail.value });
@@ -59,6 +71,7 @@ Page({
     u.clearAuth();
     this.setData({
       logged: false,
+      settings: false,
       m: null,
       edit: null,
       claim: null,
@@ -121,7 +134,7 @@ Page({
     this.setData({ "edit.category": this.data.categories[e.detail.value] });
   },
   async publish() {
-    const p = this.data.edit,
+    const { thumb, ...p } = this.data.edit,
       fen = cents(p.price);
     if (!fen) return warn("请输入正数，最多两位小数");
     await api("product", { ...p, price: fen / 100 });

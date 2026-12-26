@@ -1,24 +1,37 @@
 <view class="wrap">
-<view class="awning"></view>
-<view class="topline"><text class="seal">篆新</text><text class="grow">昆明 · 大观篆新农贸市场</text><text bindtap="merchant" class="entry">商家入口 ›</text></view>
-<view class="hero market">
-<view class="sun"></view><image class="basket" mode="aspectFit" src="{{art}}13.png"/><image class="chilli" mode="aspectFit" src="{{art}}03.png"/>
-<view class="kicker">今日逛场指南</view><view class="headline">到篆新，<view>逛菜场！</view></view>
-<button class="hot" bindtap="map">三维逛市场　↗</button>
-</view>
-<view class="origin"><picker class="grow" range="{{nodes}}" range-key="name" bindchange="choose">从 <text class="bold">{{position}}</text> 出发 ▾</picker><text bindtap="scan" class="entry">扫码定位</text></view>
-<view class="searchBox"><t-search value="{{q}}" placeholder="{{mode==='公共设施'?'搜卫生间、服务台等设施':'搜店铺、鲜花饼、野生菌…'}}" bind:change="search" bind:clear="search" bind:submit="search"/></view>
+<view class="topline"><text class="notice">{{offline?'离线演示':lan?'局域网 · '+connection:'模拟数据'}}</text><text class="entry" bindtap="merchant">商家入口 ›</text></view>
+<view wx:if="{{lan}}" class="small" bindtap="switchMode">{{offline?'重新连接电脑 ›':'切换离线演示 ›'}}</view>
+<view class="card" wx:if="{{requestError}}">
+<view>目录加载失败 · {{requestError}}</view>
+<block wx:if="{{lan&&!offline}}">
+<view class="small">手机网络 · {{network}}</view>
+<view>{{advice}}</view>
+<view class="small" selectable="true">{{endpoint}}/api/market/catalog</view>
+<button class="light" bindtap="copyEndpoint">复制测试地址</button>
+</block>
+<button bindtap="retry">重试连接</button></view>
+<view class="hero market" wx:if="{{!q&&mode==='逛摊位'}}">
+<view class="orb"></view><image class="basket" mode="aspectFit" src="{{art}}13.png"/><view class="drop"></view>
+<view class="kicker">昆明 · 大观</view><view class="headline">篆新菜场</view>
+<button class="hot" bindtap="map">三维逛场　↗</button></view>
+<view class="origin"><picker class="grow" range="{{nodes}}" range-key="name" bindchange="choose">起点　<text class="bold">{{position}}</text> ▾</picker><text wx:if="{{!offline}}" bindtap="scan" class="entry">扫码定位</text></view>
+<view class="row finder"><view class="searchBox grow"><t-search class="marketSearch" value="{{q}}" placeholder="{{mode==='公共设施'?'搜索设施':'搜商品或摊位'}}" bind:change="search" bind:clear="search" bind:submit="search"/></view><picker wx:if="{{mode!=='公共设施'}}" range="{{filters}}" value="{{filterIndex}}" bindchange="filter" class="filter">{{category||'分类'}} ▾</picker></view>
 <view class="tabs"><text wx:for="{{modes}}" wx:key="*this" class="tab {{item===mode?'chosen':''}}" bindtap="tab" data-mode="{{item}}">{{item}}</text></view>
 <block wx:if="{{mode==='公共设施'}}">
-<view class="notice">模拟位置 · 按可通行路线排序</view>
-<view class="card row" wx:for="{{facilities}}" wx:key="id"><text class="marker">{{index+1}}</text><view class="grow bold">{{item.name}}<view class="small">{{item.distance===null?'暂不可达':item.distance+' 米'}}</view></view><button disabled="{{item.distance===null}}" data-id="{{item.id}}" data-kind="facility" data-plan="1" bindtap="map">导航</button></view>
-<view wx:if="{{!facilities.length}}" class="card">没有找到这处设施，请换个关键词。</view></block>
+<view class="row"><button data-type="" bindtap="facilityFilter">全部</button><button data-type="wc" bindtap="facilityFilter">卫生间</button><button data-type="entrance" bindtap="facilityFilter">出入口</button><button data-type="amenity" bindtap="facilityFilter">服务</button></view>
+<view class="card row" wx:for="{{facilities}}" wx:key="id"><text class="marker">{{index+1}}</text><view class="grow"><view class="bold">{{item.name}}</view><view class="small">{{item.distance===null?'暂不可达':item.distance+' 米'}}</view></view><button disabled="{{item.distance===null}}" data-id="{{item.id}}" data-kind="facility" data-plan="1" bindtap="map">导航</button></view>
+<view wx:if="{{!facilities.length}}" class="card">未找到设施</view></block>
 <block wx:else>
-<view class="categories"><text class="pill {{!category?'active':''}}" data-v="" bindtap="category">全部</text><text wx:for="{{categories}}" wx:key="*this" class="pill {{category===item?'active':''}}" data-v="{{item}}" bindtap="category">{{item}}</text></view>
-<view class="section"><text>{{shops.length}} 家摊位</text><text class="small">模拟数据 · 按步行距离排序</text></view>
-<view wx:if="{{!shops.length}}" class="card empty"><image mode="aspectFit" src="{{art}}16.png"/><view>{{mode==='店内实景'?'暂未上传店内照片':mode==='我的收藏'?'暂无匹配的收藏，去摊位页看看吧':'暂无符合条件的店铺'}}</view></view>
+<view class="section"><text>{{shops.length}} 家摊位</text><text class="small">距离优先</text></view>
+<view wx:if="{{!shops.length}}" class="card empty"><image mode="aspectFit" src="{{art}}16.png"/><view>{{mode==='店内实景'?'暂无店内照片':mode==='我的收藏'?'暂无匹配收藏':'未找到摊位'}}</view></view>
 <view class="card stall" wx:for="{{shops}}" wx:key="id">
-<view class="row" bindtap="detail" data-id="{{item.id}}"><image wx:if="{{!item.sample}}" class="mini" mode="aspectFill" src="{{item.front}}"/><text wx:else class="ticket">{{item.areaCode}}</text><view class="grow"><view class="bold">{{item.name}}　›</view><view class="small">{{item.category}} · {{item.open?'营业中':'休息'}}</view></view><text class="distance">{{item.distance===null?'暂不可达':item.distance+' 米'}}</text></view>
+<view class="row" bindtap="detail" data-id="{{item.id}}">
+<image wx:if="{{!item.sample}}" class="mini" mode="aspectFill" src="{{item.front}}"/><text wx:else class="ticket">{{item.areaCode}}</text>
+<view class="grow"><view class="bold">{{item.name}} ›</view><view class="small">{{item.open?'营业中':'休息'}} · {{item.distance===null?'暂不可达':item.distance+' 米'}}</view></view>
+<button class="go" catchtap="map" data-id="{{item.id}}" disabled="{{item.distance===null}}" data-kind="merchant" data-plan="1">导航</button></view>
 <image wx:if="{{mode==='店内实景'}}" class="wide" mode="aspectFill" src="{{item.room}}" data-urls="{{[item.inside]}}" bindtap="preview"/>
-<view class="row goods" wx:for="{{item.showcase}}" wx:for-item="p" wx:key="id"><image wx:if="{{p.pic}}" lazy-load src="{{p.pic}}" mode="aspectFit" data-urls="{{p.photos}}" bindtap="preview"/><view class="grow"><view class="bold">{{p.productName}} {{p.soldOut?'· 已售罄':''}}</view><view class="price">¥{{p.price}} <text class="small">/ {{p.unit}}</text></view></view></view>
-<view class="row actions"><button class="light grow" data-id="{{item.id}}" data-kind="merchant" bindtap="map">地图定位</button><button class="grow" data-id="{{item.id}}" disabled="{{item.distance===null}}" data-kind="merchant" data-plan="1" bindtap="map">到这里　↗</button></view></view></block></view>
+<view class="row goods" bindtap="detail" data-id="{{item.id}}" wx:for="{{item.showcase}}" wx:for-item="p" wx:key="id">
+<image wx:if="{{p.pic}}" lazy-load src="{{p.pic}}" mode="aspectFit" data-urls="{{p.photos}}" catchtap="preview"/>
+<text class="grow">{{p.productName}} {{p.soldOut?'售罄':''}}</text><text class="price">¥{{p.price}} <text class="small">/ {{p.unit}}</text></text></view>
+<view class="more"><button class="light compact" data-id="{{item.id}}" bindtap="detail">查看详情</button><text class="entry" data-id="{{item.id}}" data-kind="merchant" bindtap="map">地图定位</text></view></view>
+</block></view>

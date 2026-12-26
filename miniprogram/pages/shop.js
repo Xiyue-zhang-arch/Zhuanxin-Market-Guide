@@ -8,11 +8,15 @@ const {
   scan,
 } = require("../utils/api");
 Page({
+  data: {offline: require("../utils/util").offline},
   onLoad({ id }) {
     this.id = +id;
+    this.setData({offline:require("../utils/util").offline})
   },
   async onShow() {
     const id = this.id;
+    this.setData({loadError:''})
+    try {
     const [m, r] = await Promise.all([
       api("shop/" + id),
       api("catalog?from=" + encodeURIComponent(origin())),
@@ -24,6 +28,13 @@ Page({
       position: r.nodes.find((n) => n.code === r.from).name,
       distance: r.shops.find((x) => x.id === id).distance,
     });
+    }catch(e){
+      this.setData({loadError:e.message||'加载失败'})
+    }
+  },
+  retry(){return this.onShow()},
+  toggleInfo() {
+    this.setData({ expanded: !this.data.expanded });
   },
   save() {
     const ids = wx.getStorageSync("favorites") || [];

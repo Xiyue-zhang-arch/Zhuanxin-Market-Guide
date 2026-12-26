@@ -7,9 +7,9 @@
   ],
   "window": {
     "navigationBarTitleText": "篆新 · 市场导览",
-    "navigationBarBackgroundColor": "#175942",
-    "navigationBarTextStyle": "white",
-    "backgroundColor": "#faf7ed"
+    "navigationBarBackgroundColor": "#e5f7f5",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#edf8fb"
   },
   "lazyCodeLoading": "requiredComponents"
 }

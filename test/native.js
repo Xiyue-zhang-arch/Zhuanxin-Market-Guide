@@ -85,7 +85,6 @@ module.exports = async function (base) {
     map.data.steps.reduce((a, b) => a + b.distance, 0),
     42,
   );
-  map.open();
-  assert(map.data.src.includes("/guide?"));
+  assert(map.routePoints.length > 1 && map.shops.length === 20);
   console.log("native page logic with simulated wx bridge OK");
 };

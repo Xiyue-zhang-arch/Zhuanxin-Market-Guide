@@ -85,9 +85,8 @@ r.get("/catalog", (q, s) => {
     })
     .filter(Boolean)
     .sort(sort);
-  const facilities = c.facilities
-    .map((f) => ({ ...f, distance: distance(from, f.nodeCode) }))
-    .sort(sort);
+  const facilities = require("../../miniprogram/utils/facilities")(
+    c.facilities, q.query.facilityType, code => distance(from, code));
   if (q.query.submit === "1" && k)
     event(
       q.query.facility === "1" ? "facility" : shops.length ? "search" : "miss",

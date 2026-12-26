@@ -1,6 +1,25 @@
-<web-view wx:if="{{src}}" src="{{src}}" binderror="failed"></web-view>
-<view class="wrap" wx:else><view class="awning"></view>
-<view class="topline"><text class="seal">步行</text>篆新市场 · 路线单</view>
-<view class="hero shopHero" wx:if="{{name}}"><image class="basket" mode="aspectFit" src="{{art}}16.png"/><view class="kicker">从 {{start}} 出发</view><view class="title">{{name}}</view><view class="hours" wx:if="{{distance}}">步行 {{distance}} 米</view></view>
-<view class="card receipt" wx:if="{{steps.length}}"><view class="row step" wx:for="{{steps}}" wx:key="index"><text class="marker">{{index+1}}</text><text class="grow">向{{item.direction}}走</text><text class="bold">{{item.distance}} 米</text></view><view class="row step"><text class="marker last">终</text>抵达 {{name}}</view></view>
-<view class="notice">{{error}} {{mapError}}</view><button class="full" wx:if="{{!error}}" bindtap="open">打开三维地图　↗</button><view class="notice foot">模拟路网 · 方位按示意图标注，请勿用于现场导航</view></view>
+<view class="night">
+<view class="banner">篆新市场导览</view>
+<view class="tools">
+<view class="toggle"><button class="{{flat?'':'lit'}}" data-mode="3d" bindtap="mode">三维沙盘</button><button class="{{flat?'lit':''}}" data-mode="2d" bindtap="mode">二维平面</button></view>
+<button class="round" data-scale="1.2" bindtap="scaleView">＋</button><button class="round" bindtap="resetView">◎</button><button class="round" data-scale="0.83333" bindtap="scaleView">－</button>
+</view>
+<view class="hint">{{offline?'离线演示':'模拟数据'}} · 请勿用于现场导航</view>
+<view class="stage"><canvas type="webgl" id="model" class="model"></canvas><canvas type="2d" id="scene" class="overlay" bindtouchstart="begin" catchtouchmove="move" bindtouchend="end"></canvas></view>
+<view class="legend"><text><text class="red">●</text> 起点</text><text><text class="cyan">━</text> 导航路线</text><text><text class="gold">●</text> 目的地</text></view>
+<view class="console">
+<view wx:if="{{error||mapError}}" class="warning">{{error}} {{mapError}}</view>
+<view class="row">
+<view class="grow"><view class="minor">{{selected?selected.areaCode+' · '+selected.category:'公共设施'}}</view>
+<view class="destination">{{name||selected.name||'正在载入'}}</view>
+<view class="minor" wx:if="{{start}}">从 {{start}} 出发</view></view>
+<view class="metrics" wx:if="{{distance}}"><view>步行距离<view><text class="value">{{distance}}</text> 米</view></view><view>预计用时<view><text class="value">{{seconds}}</text> 秒</view></view></view>
+</view>
+<view class="actions" wx:if="{{selected||steps.length}}">
+<button class="lit grow" wx:if="{{steps.length}}" bindtap="toggleMotion">{{motion?'暂停演示':'演示路线'}}</button>
+<button class="lit grow" wx:elif="{{selected}}" bindtap="planSelected">规划路线</button>
+<button wx:if="{{selected}}" bindtap="detail">摊位详情</button>
+</view>
+</view>
+<view class="steps" wx:if="{{steps.length}}"><view class="leg" wx:for="{{steps}}" wx:key="index"><text>{{index+1}}　向{{item.direction}}</text><text>{{item.distance}} 米</text></view><view class="leg">抵达 {{name}}</view></view>
+</view>

@@ -1,0 +1,24 @@
+page{background:#05132f}
+.night{position:relative;min-height:100vh;color:#e8f6ff;background:radial-gradient(ellipse at 50% 36%,#103874,transparent 52%),linear-gradient(#081d46,#020e26);padding-bottom:calc(36rpx + env(safe-area-inset-bottom))}
+.banner{text-align:center;letter-spacing:5rpx;font-size:36rpx;font-weight:800;line-height:86rpx;color:#fff;text-shadow:0 0 14rpx #42caff;background:linear-gradient(180deg,#0c234d,#1a50a8);clip-path:polygon(0 0,100% 0,100% 28%,85% 32%,77% 100%,23% 100%,15% 32%,0 28%);border-bottom:3rpx solid #6eeaff}
+.tools,.toggle,.actions,.metrics,.legend,.leg{display:flex;align-items:center;gap:14rpx}
+.tools,.legend,.leg{justify-content:space-between}
+.tools{padding:24rpx 28rpx 14rpx}
+.toggle{margin-right:auto;gap:6rpx}
+.night button:not([size]){font-size:24rpx;font-weight:500;line-height:68rpx;padding:0 22rpx;color:#d8f2ff;background:#0e305e;border:1px solid #386699;box-shadow:inset 0 2rpx 6rpx #739fff29}
+.night button.lit{background:linear-gradient(115deg,#008986,#0878d5);color:white;border-color:#60dcff;box-shadow:0 0 23rpx #00c9ff38,inset 0 2rpx 8rpx #95faff66}
+.night button.round{width:68rpx;font-size:33rpx;padding:0}
+.hint,.legend,.minor,.metrics{font-size:23rpx;color:#b3cfe8}
+.hint{text-align:center}
+.stage{height:51vh;min-height:610rpx;position:relative;background-image:linear-gradient(#4191ff11 1px,transparent 1px),linear-gradient(90deg,#4191ff11 1px,transparent 1px);background-size:84rpx 84rpx}
+.model,.overlay{position:absolute;inset:0;width:100%;height:100%}
+.overlay{z-index:1}
+.legend{justify-content:center;gap:40rpx;margin:0 0 26rpx}
+.red{color:#ff5269}.cyan{color:#39ffe4}.gold{color:#ffbd44}
+.console,.steps{margin:16rpx 20rpx;padding:28rpx 24rpx;border-radius:36rpx;background:linear-gradient(135deg,#183c70ee,#0b2248e6);border:1px solid #395f8d;box-shadow:inset 0 4rpx 12rpx #76ceff1f,0 10rpx 30rpx #00102b88}
+.destination{font-size:32rpx;font-weight:bold;margin:6rpx 0}
+.metrics{gap:24rpx;padding:18rpx;background:#071c41a8;border:1px solid #345780;border-radius:26rpx}
+.metrics .value{font-size:38rpx;font-weight:700;color:#74f7ff}
+.actions{margin-top:24rpx}.actions button:not([size]){font-size:27rpx;line-height:80rpx}
+.leg{font-size:27rpx;padding:14rpx 0;border-bottom:1px solid #ffffff19}
+.warning{color:#ffd189;margin-bottom:14rpx}

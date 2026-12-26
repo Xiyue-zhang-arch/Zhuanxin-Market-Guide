@@ -18,6 +18,13 @@ async function api(path, body, token = "", status = 200) {
   return JSON.parse(t);
 }
 async function test() {
+  const {facilities} = await api("catalog?from=cross_1_24_42&facilityType=amenity");
+  assert(facilities.every(f=>f.type==="amenity"));
+  const near=facilities.find(f=>f.id===7004), far=facilities.find(f=>f.id===7006);
+  const direct=f=>Math.hypot(f.x-24,f.z-42);
+  assert(direct(near)<direct(far));
+  assert.deepEqual([near.distance,far.distance],[30,26]);
+  assert(facilities.indexOf(far)<facilities.indexOf(near));
   const list = await api("catalog");
   assert.equal(list.shops.length, 20);
   assert.equal(list.shops.flatMap((m) => m.products).length, 100);

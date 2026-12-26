@@ -77,6 +77,11 @@ const resolveApiBase = () => {
       if (envVersion === 'release' || envVersion === 'trial') {
         return PROD_API_BASE
       }
+      const lan = require('./lan')
+      if (envVersion === 'develop' && lan) {
+        const device = wx.getDeviceInfo ? wx.getDeviceInfo() : wx.getSystemInfoSync()
+        if (device.platform && device.platform !== 'devtools') return lan
+      }
     }
   } catch (error) {
     // 模拟器或测试环境无 getAccountInfoSync 时回落开发地址
@@ -85,6 +90,16 @@ const resolveApiBase = () => {
 }
 
 const API_BASE = resolveApiBase()
+// Only a physical development preview with a loopback backend needs bundled data.
+function phoneDemo() {
+  if (API_BASE !== DEV_API_BASE || !/^http:\/\/127\.0\.0\.1:/.test(API_BASE) || typeof wx === 'undefined') return false
+  try {
+    const device = wx.getDeviceInfo ? wx.getDeviceInfo() : wx.getSystemInfoSync()
+    return !!device.platform && device.platform !== 'devtools'
+  } catch (_) { return false }
+}
+const offline = phoneDemo()
+const art = offline || API_BASE === require('./lan') ? '/art/' : API_BASE + '/zx/produce/'
 
 // 列表分页：与后端约定一致（page 从 1 开始，page_size 最大 20）
 const PAGE_SIZE = 10
@@ -179,11 +194,15 @@ const toImageUrl = value => {
   }
 
   const text = value.trim()
+  if (art === "/art/" && text.startsWith("/art/")) return text
 
   if (text === '') {
     return ''
   }
 
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(text)) {
+    return API_BASE + text.slice(text.indexOf('/',text.indexOf('://')+3))
+  }
   // 兼容历史上可能存在的绝对地址
   if (/^https?:\/\//i.test(text)) {
     return text
@@ -274,7 +293,7 @@ module.exports = {
   getAuthUser,
   saveAuth,
   clearAuth,
-  API_BASE,
+  API_BASE, offline, art,
   getAuthHeader,
   handleAuthFailure,
   PAGE_SIZE,

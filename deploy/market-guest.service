@@ -1,0 +1,14 @@
+[Unit]
+Description=Zhuanxin visitor staging
+After=network.target
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/market-guest
+ExecStart=/usr/bin/node /opt/market-guest/guest.js
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target

@@ -235,8 +235,8 @@ Vue.createApp(
 <path d="M0 48H412L445 72H995L1028 48H1440" stroke="#3268b3" fill="none"/>
 <path d="M563 61H877" stroke="#8cf4ff" stroke-width="3"/>
 </svg>
-<span class="city"><i></i>昆明　/　篆新农贸市场</span>
-<h1>篆 新 智 慧 导 览</h1><span class="time">模拟数据　<b>{{clock}}</b></span>
+<span class="city"><i></i>昆明 · 大观</span>
+<h1>篆新市场导览</h1><span class="time">模拟数据　<b>{{clock}}</b></span>
 </header>
 <div v-if="sand" class="modelTools">
 <button @click="rotate">{{rotating?'Ⅱ　暂停环绕':'▷　自动环绕'}}</button>
@@ -247,7 +247,7 @@ Vue.createApp(
 </div>
 <div v-if="sand" class="modelInfo">
 <div v-if="detail"><b>{{detail.name}}</b>　{{detail.areaCode}} <button @click="begin">去这里</button></div>
-<span v-else>拖动旋转　·　缩放查看细节　·　点击摊位进入近景</span></div>
+<span v-else>拖动旋转 · 点摊位看近景</span></div>
 <div class="hudMode" v-show="!sand">
 <button class="modelBtn" v-if="store.runtime.scene" @click="mode(true)">沙盘</button>
 <button class="find" @click="drawer=!drawer" aria-label="查找店铺与设施"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
@@ -280,7 +280,7 @@ Vue.createApp(
 <div v-if="goods.length" class="list"><div v-for="p in goods"><img class="food" v-if="productArt(p)" :src="productArt(p)" alt=""><span>{{p.productName}}</span><b>{{p.soldOut?'已售罄':'¥'+p.price+' / '+p.unit}}</b></div></div>
 <div v-else class="list"><button v-for="f in facilities" @click="tab(true);pick(f)">{{f.name}} <b>›</b></button></div></section>
 </aside>
-<footer class="hudFoot"><span><i></i>当前位置</span><span><i></i>导航路线</span><span><i></i>目的地</span><small>模拟布局 · 请勿用于现场寻路</small></footer>
+<footer class="hudFoot"><span><i></i>当前位置</span><span><i></i>导航路线</span><span><i></i>目的地</span><small>仅供演示</small></footer>
 </div>`,
   },
   { store: window.__mallStore },
