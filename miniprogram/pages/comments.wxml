@@ -1,0 +1,100 @@
+<view class="wrap reviews">
+  <view class="topline">
+    <text class="notice">{{readOnly?'本机草稿':lan?'局域网试评':'模拟市场'}}</text>
+    <block wx:if="{{!readOnly}}">
+      <text wx:if="{{viewer==='anonymous'}}" class="entry" bindtap="signIn">{{lan?'扫码试评':'登录 / 注册'}}</text>
+      <text wx:else class="entry" bindtap="logout">{{account}} · 退出</text>
+    </block>
+  </view>
+  <view class="heading">{{shop}}</view>
+  <view class="card summary">
+    <view class="row">
+      <view class="grow">
+        <view class="big">{{summary.total?summary.score:'—'}} <text class="unit">/ 5</text></view>
+        <view class="small">{{readOnly?'暂不可同步':summary.total?summary.total+' 条公开评价':'暂无公开评分'}}</view>
+      </view>
+      <view class="stats">
+        <view class="stat" wx:for="{{dimensions}}" wx:key="*this"><text>{{item}}</text><view class="meter"><view class="fill" style="width:{{summary.scores[index]*20||0}}%"></view></view><text class="val">{{summary.scores[index]||'—'}}</text></view>
+      </view>
+    </view>
+    <button wx:if="{{viewer!=='owner'&&viewer!=='restricted'&&(!mine||mine.state==='rejected')}}" disabled="{{busy}}" class="full" bindtap="write">{{editing?'收起编辑':draft?'继续写草稿':readOnly?'写本机草稿':mine?'重新评价':'写评价'}}</button>
+    <view wx:elif="{{viewer==='owner'}}" class="small info">你是该摊位的商家，可以回复已公开的评价。</view>
+    <view wx:elif="{{viewer==='restricted'}}" class="small info">请退出共享或管理账号，使用独立顾客账号评价。</view>
+  </view>
+  <view wx:if="{{readOnly}}" class="small info">当前仅可在本机保存文字和星级。联网登录后需手动提交。</view>
+  <view wx:if="{{failed}}" class="card"><text class="small">{{failed}}</text><button class="compact light" bindtap="retry">重新加载</button></view>
+  <view wx:if="{{!readOnly&&viewer==='anonymous'&&(editing||auth)}}" class="form card">
+    <block wx:if="{{lan}}">
+      <view class="bold">扫码开通试评</view>
+      <view class="small info">请管理员在电脑端「顾客评价」生成一次性试评码。仅限可信热点，授权 30 分钟，请勿上传真实个人信息。</view>
+      <button class="full" disabled="{{busy}}" bindtap="pair">扫描试评码</button>
+    </block>
+    <block wx:else>
+      <view class="bold">登录后参与评价</view>
+      <input value="{{user}}" placeholder="账号 · 4 至 24 位字母、数字或下划线" data-key="user" bindinput="input" maxlength="24"/>
+      <input value="{{password}}" placeholder="密码 · 至少 8 位" password data-key="password" bindinput="input" maxlength="80"/>
+      <view class="row"><button disabled="{{busy}}" class="light grow" data-register="yes" bindtap="login">注册并登录</button><button disabled="{{busy}}" class="grow" bindtap="login">登录</button></view>
+    </block>
+  </view>
+  <view wx:if="{{editing&&(viewer==='anonymous'||viewer==='visitor')&&(!mine||mine.state==='rejected')}}" class="card form editor">
+    <view class="row"><text class="bold grow">这次逛得怎么样？</text><text class="small">点亮星级</text></view>
+    <view wx:for="{{dimensions}}" wx:key="*this" wx:for-index="dim" class="row rate">
+      <text class="grow">{{item}}</text>
+      <text wx:for="{{stars}}" wx:for-item="star" wx:key="*this" class="star {{ratings[dim]>=star?'on':''}}" data-row="{{dim}}" data-value="{{star}}" bindtap="rate" aria-label="{{item}}{{star}}星">{{ratings[dim]>=star?'★':'☆'}}</text>
+    </view>
+    <textarea disabled="{{busy}}" value="{{body}}" placeholder="说说商品、价格或服务体验，勿填写联系方式" maxlength="300" data-key="body" bindinput="input"/>
+    <view class="row"><text class="grow small">{{body.length}} / 300</text><text wx:if="{{draft}}" class="entry" bindtap="clearDraft">清空草稿</text><text class="entry" bindtap="draft">保存草稿</text></view>
+    <block wx:if="{{viewer==='visitor'}}">
+      <view class="row">
+        <view class="tile" wx:for="{{photos}}" wx:key="key">
+          <image src="{{item.src}}" mode="aspectFill" data-src="{{item.src}}" bindtap="preview"/>
+          <text class="remove" data-index="{{index}}" bindtap="removePhoto">移除</text>
+        </view>
+        <button wx:if="{{3>photos.length}}" class="light compact" disabled="{{busy}}" bindtap="photo">＋ 配图 {{photos.length}}/3</button>
+      </view>
+      <view class="small info">每张不超过 5 MB。仅文字和评分可存为草稿。审核通过后图文将匿名展示。</view>
+      <button class="full" disabled="{{busy}}" loading="{{busy}}" bindtap="submit">提交评价</button>
+    </block>
+  </view>
+  <view class="card mine" wx:if="{{mine}}">
+    <view class="row"><text class="bold grow">我的评价</text><text class="notice">{{mine.state==='approved'?'已公开':mine.state==='pending'?'待审核':'未公开'}}</text></view>
+    <view class="copy">{{mine.body}}</view>
+    <view class="small" wx:if="{{mine.reason}}">处理原因 · {{mine.reason}}</view>
+    <text class="entry" data-id="{{mine.id}}" bindtap="withdraw">删除评价</text>
+  </view>
+  <block wx:if="{{!readOnly}}">
+    <view class="section">顾客评价<text class="small">最新优先</text></view>
+    <view class="card small" wx:if="{{!rows.length&&!failed}}">{{loading?'正在加载…':'还没有审核通过的评价'}}</view>
+    <view wx:for="{{rows}}" wx:key="id" class="card">
+      <view class="row"><text class="bold grow">{{item.own?'我':'顾客'}}</text><text class="small">{{item.date}}</text></view>
+      <view class="score">{{item.mark}}　{{item.score}} 分</view>
+      <view class="copy">{{item.body}}</view>
+      <view wx:if="{{item.photos.length}}" class="row">
+        <image wx:for="{{item.photos}}" wx:for-item="pic" wx:key="*this" class="tile" mode="aspectFill" src="{{pic}}" data-src="{{pic}}" data-urls="{{item.photos}}" bindtap="preview"/>
+      </view>
+      <view wx:if="{{item.reply}}" class="reply">
+        <view class="row"><text class="entry grow">商家回复</text>
+          <text wx:if="{{item.reply.state!=='approved'}}" class="small">{{item.reply.state==='pending'?'待审核':'未公开'}}</text>
+          <text wx:elif="{{viewer==='visitor'&&!item.reply.own&&!item.reply.reported}}" class="small" data-id="{{item.reply.id}}" bindtap="report">举报回复</text>
+          <text wx:elif="{{item.reply.reported}}" class="small">已举报</text>
+        </view>
+        <view class="copy">{{item.reply.body}}</view>
+        <text wx:if="{{item.reply.reason}}" class="small">{{item.reply.reason}}</text>
+        <text wx:if="{{item.reply.own}}" class="entry" data-id="{{item.reply.id}}" bindtap="withdraw">删除回复</text>
+      </view>
+      <view class="row quick">
+        <text wx:if="{{!item.own&&viewer==='visitor'}}" class="entry grow" data-id="{{item.id}}" bindtap="like">{{item.liked?'♥ 已赞':'♡ 点赞'}} {{item.likes}}</text>
+        <text wx:elif="{{viewer==='anonymous'}}" class="entry grow" bindtap="signIn">{{lan?'扫码参与':'登录互动'}} · {{item.likes}} 赞</text>
+        <text wx:else class="small grow">{{item.likes}} 赞</text>
+        <text wx:if="{{viewer==='owner'&&(!item.reply||item.reply.state==='rejected')}}" class="entry" data-id="{{item.id}}" bindtap="reply">{{replyId===item.id?'取消':'回复'}}</text>
+        <text wx:if="{{item.reported}}" class="small">已举报</text>
+        <text wx:elif="{{!item.own&&(viewer==='visitor'||viewer==='owner')}}" class="small" data-id="{{item.id}}" bindtap="report">举报</text>
+      </view>
+      <view wx:if="{{replyId===item.id}}" class="form">
+        <textarea value="{{replyText}}" maxlength="200" placeholder="以本摊位名义回复，审核通过后公开" data-key="replyText" bindinput="input"/>
+        <button class="compact" disabled="{{busy}}" bindtap="submitReply">提交回复</button>
+      </view>
+    </view>
+    <button class="light full" wx:if="{{more}}" disabled="{{loading}}" bindtap="more">查看更多</button>
+  </block>
+</view>

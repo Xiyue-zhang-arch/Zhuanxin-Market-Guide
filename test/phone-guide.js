@@ -15,7 +15,10 @@ server.listen(0,'127.0.0.1',async()=>{
         exec(cb){cb([{node:{getContext:()=>ctx},width:354,height:300}])}}),
       getStorageSync:()=>'',showToast:console.log,
       request:async o=>{
-        assert.equal(o.header['X-Guide-Client'],'wx-preview-v2')
+        if(o.url.includes('/api/market/comments')){
+          assert(!o.header.authorization)
+          assert.equal(o.method,'GET')
+        }else assert.equal(o.header['X-Guide-Client'],'wx-preview-v2')
         assert(o.url.startsWith(base+'/'))
         const res=await fetch(o.url)
         o.success({statusCode:res.status,data:await res.json()})
@@ -80,6 +83,14 @@ server.listen(0,'127.0.0.1',async()=>{
     shop.onLoad({id:new URL(url,base).searchParams.get('id')})
     await shop.onShow()
     assert.equal(shop.data.m.id,item.id)
+    shop.comments()
+    require('../miniprogram/pages/comments')
+    await map.onLoad(Object.fromEntries(new URL(url,base).searchParams))
+    assert.equal(map.data.lan,true)
+    assert.equal(map.data.readOnly,false)
+    assert.equal(map.data.viewer,'anonymous')
+    assert.equal(map.data.failed,'')
+    assert.equal(map.data.shop,shop.data.m.name)
     await home.onShow()
     assert.equal(home.data.shops.length,4)
     const go=wx.navigateTo

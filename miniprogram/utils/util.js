@@ -216,7 +216,7 @@ const toImageUrl = value => {
 //   用户取消    -> { cancelled: true }
 //   失败/被拒   -> { error: '可直接展示的中文提示', statusCode }
 // 不在这里弹 toast，交给页面统一处理，方便页面配合 loading 与预览状态。
-const chooseAndUploadImage = () =>
+const chooseAndUploadImage = (options={}) =>
   new Promise(resolve => {
     wx.chooseMedia({
       count: 1,
@@ -240,11 +240,11 @@ const chooseAndUploadImage = () =>
         const token = getAuthToken()
 
         wx.uploadFile({
-          url: API_BASE + '/api/uploads/image',
+          url: API_BASE + (options.feedback ? '/api/market/comments/photo' : '/api/uploads/image'),
           filePath: file.tempFilePath,
           name: 'image',
           // 只带 token，不带 owner_id / merchant_id 这类多余身份字段
-          header: token ? { authorization: 'Bearer ' + token } : {},
+          header: options.feedback ? options.header : token ? { authorization: 'Bearer ' + token } : {},
           formData: {},
           timeout: 20000,
           success: uploadRes => {
@@ -257,7 +257,7 @@ const chooseAndUploadImage = () =>
             }
 
             if (uploadRes.statusCode === 200 && body.code === 0 && body.data && body.data.url) {
-              resolve({ url: body.data.url })
+              resolve({ url: body.data.url, local:file.tempFilePath })
               return
             }
 

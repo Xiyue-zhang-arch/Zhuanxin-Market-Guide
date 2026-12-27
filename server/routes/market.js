@@ -106,11 +106,13 @@ r.get("/catalog", (q, s) => {
     })),
   });
 });
+const comments = require("./comments");
+r.use("/comments", comments.router);
 r.get("/shop/:id", (q, s) => {
   const m = c.merchantById.get(+q.params.id);
   if (!m) return fail(s, "摊位不存在", 404);
   event("view", m.id);
-  s.json({ ...m, products: products(m.id).filter((p) => !p.hidden) });
+  s.json({ ...m, reviews: comments.summary(m.id), products: products(m.id).filter((p) => !p.hidden) });
 });
 r.get("/plan", (q, s) => {
   const { from, to } = q.query;
@@ -311,17 +313,17 @@ const dir = path.join(
 const upload = require("multer")({
   limits: { fileSize: 5242880, files: 1, fields: 0 },
 }).single("image");
-async function saveImage(buffer) {
-  const name = require("crypto").randomUUID() + ".jpg";
-  fs.mkdirSync(dir, { recursive: true });
+async function convertImage(buffer,size) {
   const img = sharp(buffer, { limitInputPixels: 25000000 });
   if (!["jpeg", "png", "webp"].includes((await img.metadata()).format))
     throw Error();
-  await img
-    .rotate()
-    .resize({ width: 1440, withoutEnlargement: true })
-    .jpeg({ quality: 84 })
-    .toFile(path.join(dir, name));
+  return img.rotate().resize({ width:size, height:size, fit:'inside', withoutEnlargement:true }).jpeg({ quality:84 })
+}
+comments.addPhoto(upload,convertImage)
+async function saveImage(buffer) {
+  const name = require("crypto").randomUUID() + ".jpg";
+  fs.mkdirSync(dir, { recursive: true });
+  await (await convertImage(buffer,1440)).toFile(path.join(dir,name));
   return "/uploads/" + name;
 }
 module.exports = (app) => {

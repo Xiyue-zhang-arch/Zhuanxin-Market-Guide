@@ -170,3 +170,18 @@
 #ops-market button{background:linear-gradient(115deg,#008476,#0878a0);border:1px solid #ffffff94;color:white;border-radius:32px;padding:10px 18px}
 #ops-market input,#ops-market select{color:#194550;background:#fffc;border:1px solid white;border-radius:15px}
 #ops-market input::placeholder{color:#516676}
+
+#ops-market .feedback-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0}
+#ops-market .feedback-tools button{background:#e5f8f6;color:#0a5b60;border:1px solid #9bcacc}
+#ops-market .feedback-tools .current{background:#026f71;color:white}
+#ops-market .feedback-tools .negative{color:#983f2c;background:#fff3ed;border-color:#d9b6a6}
+#ops-market .feedback-tools button:disabled{opacity:.48;cursor:wait}
+#ops-market .feedback-tools input{flex:1;min-width:175px}
+#ops-market .feedback-panel article,#ops-market .feedback-panel details{padding:16px;border:1px solid #fff;background:#ffffffa6;border-radius:18px;margin:12px 0;overflow-wrap:anywhere;color:#134754}
+#ops-market .feedback-panel summary,#ops-market .review-thumb{cursor:pointer}
+#ops-market .review-thumb{width:90px;height:82px;object-fit:cover;border-radius:10px;margin-right:8px}
+#ops-market .feedback-body{white-space:pre-wrap;color:#12303b;font-size:16px}
+#ops-market .flag,#ops-market .feedback-error{color:#993d20;background:#fff0e6;padding:6px 12px;border-radius:10px}
+#ops-market .feedback-error{position:sticky;top:0;z-index:2}
+#ops-market .feedback-photo{position:absolute;inset:0;background:#06192bdd;display:grid;place-items:center;cursor:zoom-out;z-index:3}
+#ops-market .feedback-photo img{max-width:95%;max-height:65vh;object-fit:contain}

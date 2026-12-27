@@ -1,0 +1,122 @@
+.reviews .heading {
+  font-size: 44rpx;
+  line-height: 1.35;
+  font-weight: 700;
+  color: #143d48;
+}
+.summary {
+  background: linear-gradient(125deg, #ffffffed, #ecfffc99 60%, #d6eaffbf);
+}
+.big {
+  color: #006e6b;
+  font-size: 66rpx;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.unit,
+.stat,
+.remove {
+  font-size: 24rpx;
+}
+.stats {
+  width: 58%;
+}
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  line-height: 1.85;
+}
+.val {
+  width: 46rpx;
+  text-align: right;
+  font-weight: 600;
+}
+.meter {
+  flex: 1;
+  height: 10rpx;
+  background: #d4e6ed;
+  border-radius: 14rpx;
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0dbb98, #1288af);
+}
+.summary button {
+  margin-top: 24rpx;
+}
+.reviews .info {
+  margin: 18rpx 0;
+  line-height: 1.6;
+}
+.rate {
+  gap: 0;
+  color: #12475a;
+  font-size: 28rpx;
+}
+.star {
+  font-size: 45rpx;
+  color: #597c88;
+  width: 70rpx;
+  text-align: center;
+  line-height: 70rpx;
+}
+.star.on,
+.score {
+  color: #ae600d;
+}
+.score {
+  font-size: 26rpx;
+  letter-spacing: 2rpx;
+  margin-top: 6rpx;
+  font-weight: 600;
+}
+.reviews .tile,
+.tile image {
+  width: 166rpx;
+  height: 158rpx;
+  border-radius: 18rpx;
+}
+.tile {
+  position: relative;
+  display: block;
+}
+.remove {
+  position: absolute;
+  right: 0;
+  top: 0;
+  color: #fff;
+  background: #143a45c9;
+  border-radius: 12rpx;
+  padding: 7rpx 14rpx;
+}
+.copy {
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-size: 29rpx;
+  line-height: 1.65;
+  margin: 12rpx 0;
+}
+.reply {
+  background: #dbf3f4aa;
+  border-radius: 20rpx;
+  padding: 10rpx 20rpx;
+  margin-top: 20rpx;
+}
+.reply .copy {
+  font-size: 27rpx;
+}
+.mine {
+  border-color: #75d5c9;
+}
+.reviews .quick {
+  padding-top: 6rpx;
+}
+.reviews .entry {
+  display: inline-block;
+}
+.reviews .editor textarea {
+  margin-bottom: 0;
+}

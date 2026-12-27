@@ -32,6 +32,7 @@ Page({
       this.setData({loadError:e.message||'加载失败'})
     }
   },
+  comments(){require('../utils/api').navigate('/pages/comments?id='+this.id+'&name='+encodeURIComponent(this.data.m.name))},
   retry(){return this.onShow()},
   toggleInfo() {
     this.setData({ expanded: !this.data.expanded });

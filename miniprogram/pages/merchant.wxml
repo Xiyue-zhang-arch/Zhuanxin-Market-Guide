@@ -18,7 +18,7 @@
 <text wx:if="{{!edit.images||6>edit.images.length}}" class="entry" data-key="extra" bindtap="upload">＋ 附图 {{edit.images.length||0}}/6</text></view>
 <view class="row"><button bindtap="cancel" class="light">取消</button><button class="grow" bindtap="publish">{{edit.id?'保存修改':'发布商品'}}</button></view></block>
 <block wx:else>
-<view class="tabs"><text class="tab {{!settings?'chosen':''}}" bindtap="showProducts">商品</text><text class="tab {{settings?'chosen':''}}" bindtap="showSettings">店铺资料</text></view>
+<view class="tabs"><text class="tab {{!settings?'chosen':''}}" bindtap="showProducts">商品</text><text class="tab {{settings?'chosen':''}}" bindtap="showSettings">店铺资料</text><text class="tab" bindtap="comments">顾客评价 ›</text></view>
 <block wx:if="{{settings}}">
 <view class="card form"><view class="row"><text class="grow bold">{{m.open?'营业中':'休息中'}}</text><switch checked="{{m.open}}" color="#008b80" data-key="m.open" bindchange="input"/></view>
 店名<input value="{{m.name}}" data-key="m.name" bindinput="input"/>

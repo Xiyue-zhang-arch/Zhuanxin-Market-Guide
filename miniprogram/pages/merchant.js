@@ -46,6 +46,7 @@ Page({
       if (!u.getAuthToken()) this.logout();
     }
   },
+  comments(){const m=this.data.m;require('../utils/api').navigate('/pages/comments?id='+m.id+'&name='+encodeURIComponent(m.name))},
   showProducts() {
     this.setData({ settings: false });
   },

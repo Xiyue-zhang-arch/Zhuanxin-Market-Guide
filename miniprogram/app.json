@@ -3,7 +3,8 @@
     "pages/home",
     "pages/shop",
     "pages/merchant",
-    "pages/map"
+    "pages/map",
+    "pages/comments"
   ],
   "window": {
     "navigationBarTitleText": "篆新 · 市场导览",

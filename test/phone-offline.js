@@ -35,6 +35,22 @@ assert.equal(r.distance,m.distance)
 assert(r.segments[0].points.every(Boolean))
 n++
 }}
-console.log('Offline OK',n)
+const storage = new Map()
+wx.getStorageSync = key => storage.get(key)
+wx.setStorageSync = (key,value) => storage.set(key,value)
+wx.removeStorageSync = key => storage.delete(key)
+wx.showToast = () => {}
+require('../miniprogram/pages/comments')
+await page.onLoad({id:'1000'})
+assert(page.data.readOnly)
+page.write()
+page.rate({currentTarget:{dataset:{row:0,value:4}}})
+page.setData({body:'测试草稿'})
+page.draft()
+assert(page.data.draft)
+assert.deepStrictEqual(storage.get('feedbackDraft:1000'),{ratings:[4,0,0,0],body:'测试草稿'})
+page.clearDraft()
+assert(!storage.size)
+console.log('Offline OK',n,'routes and local feedback draft')
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

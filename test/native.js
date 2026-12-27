@@ -6,7 +6,7 @@ module.exports = async function (base) {
     getStorageSync: (k) => storage.get(k),
     setStorageSync: (k, v) => storage.set(k, v),
     removeStorageSync: (k) => storage.delete(k),
-    showToast: () => {},
+    showToast: ({title}) => console.log(title),
     pageScrollTo: () => {},
     request: async (o) => {
       const r = await fetch(o.url.replace("http://127.0.0.1:38620", base), {
@@ -26,7 +26,7 @@ module.exports = async function (base) {
         await (await fetch(base + "/sample/5000.png")).blob(),
         "img.png",
       );
-      const r = await fetch(base + "/api/uploads/image", {
+      const r = await fetch(o.url.replace("http://127.0.0.1:38620",base), {
         method: "POST",
         headers: o.header,
         body: data,
@@ -73,6 +73,26 @@ module.exports = async function (base) {
   home.data.q = "原生页试卖";
   await home.refresh();
   assert.equal(home.data.shops[0].products[0].price, 11.25);
+  const comments=load('comments')
+  await comments.onLoad({id:1000})
+  assert.equal(comments.data.viewer,'owner')
+  await comments.logout()
+  comments.setData({user:'sampleBuyer',password:'NewBuyerTest1'})
+  await comments.login(evt({register:'yes'}))
+  assert.equal(comments.data.viewer,'visitor')
+  comments.write()
+  for(let row=0;row<4;row++)comments.rate(evt({row,value:4}))
+  comments.setData({body:'本地测试，鲜花饼好吃'})
+  comments.draft()
+  assert(storage.get('feedbackDraft:1000'))
+  await comments.photo()
+  assert.equal(comments.data.photos.length,1)
+  await comments.submit()
+  assert(comments.data.mine,comments.data.failed||"no active review");
+  assert.equal(comments.data.mine.state,'pending')
+  assert.equal(comments.data.rows.length,0)
+  assert(!storage.get('feedbackDraft:1000'))
+  await require('../miniprogram/utils/feedback').request('/'+comments.data.mine.id+'/withdraw',{})
   const map = load("map");
   await map.onLoad({
     from: "entrance_1_7000",

@@ -102,6 +102,7 @@ async function test() {
   await api("product", { id, hidden: true }, a);
   assert.equal((await api("catalog?q=玫瑰试验饼")).shops.length, 0);
   await require("./native")(base);
+  await require("./feedback")({api,base,admin,a,b});
   assert.equal(
     (await fetch(base + "/api/market/code.png?node=shop_1000")).headers.get(
       "content-type",
@@ -216,14 +217,19 @@ async function browser() {
       .getByText("摊位审核与设施", { exact: true })
       .click({ timeout: 4000 });
     await p.locator("#ops-market section").waitFor({ timeout: 2500 });
-    console.log("admin panel OK");
+    const panel=p.locator('#ops-market section')
+    await panel.getByText('顾客评价',{exact:true}).click()
+    await panel.locator('.review-thumb').first().waitFor({timeout:4000})
+    await panel.getByRole('button',{name:'通过',exact:true}).first().click({timeout:4000})
+    await panel.getByText('当前没有记录').waitFor({timeout:3000})
+    await panel.getByText('已公开',{exact:true}).click()
+    await panel.locator('article').first().waitFor({timeout:3000})
+    console.log("admin panel and comment publication OK");
   } finally {
     await chrome.close();
   }
 }
-test()
-  .catch((e) => {
-    console.error(e);
-    process.exitCode = 1;
-  })
-  .then(browser);
+test().then(browser).catch(e=>{
+  console.error(e)
+  process.exitCode=1
+})
